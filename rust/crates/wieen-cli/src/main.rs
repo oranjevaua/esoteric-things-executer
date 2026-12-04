@@ -916,13 +916,14 @@ const SOL_SOCKET: i32 = 1;
 const SO_RCVTIMEO: i32 = 20;
 const SO_SNDTIMEO: i32 = 21;
 
-fn set_timeouts(stream: &UnixStream, secs: i64) {
-    let tv = Timeval { tv_sec: secs, tv_usec: 0 };
+fn set_timeouts(stream: &UnixStream, recv: i64, send: i64) {
+    let rv = Timeval { tv_sec: recv, tv_usec: 0 };
+    let sv = Timeval { tv_sec: send, tv_usec: 0 };
     let fd = stream.as_raw_fd();
     let len = core::mem::size_of::<Timeval>() as u32;
     unsafe {
-        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv as *const _ as *const _, len);
-        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv as *const _ as *const _, len);
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &rv as *const _ as *const _, len);
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &sv as *const _ as *const _, len);
     }
 }
 
@@ -936,7 +937,15 @@ fn run(payload: &[u8]) -> Result<String, String> {
     let path = socket_path();
     let mut stream = UnixStream::connect(&path)
         .map_err(|e| format!("no agent at {}: {e}", path.display()))?;
-    set_timeouts(&stream, 10);
+    // Receive timeout must tolerate long-running scripts: a synchronous
+    // inject can take far more than a few seconds before the agent replies.
+    // Override with WIEEN_RECV_TIMEOUT (seconds). Send stays short.
+    let recv_secs = std::env::var("WIEEN_RECV_TIMEOUT")
+        .ok()
+        .and_then(|v| v.parse::<i64>().ok())
+        .filter(|s| *s > 0)
+        .unwrap_or(120);
+    set_timeouts(&stream, recv_secs, 10);
     send_frame(&mut stream, payload).map_err(|e| format!("write failed: {e}"))?;
 
     let mut decoder = FrameDecoder::new();
@@ -948,7 +957,9 @@ fn run(payload: &[u8]) -> Result<String, String> {
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock
                 || e.kind() == std::io::ErrorKind::TimedOut =>
             {
-                return Err("wieen: agent not answering (timeout)".into())
+                return Err(format!(
+                    "wieen: agent not answering within {recv_secs}s (set WIEEN_RECV_TIMEOUT)"
+                ))
             }
             Err(e) => return Err(format!("read failed: {e}")),
         }
