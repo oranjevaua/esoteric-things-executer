@@ -867,7 +867,11 @@ static int load_loadstring(void* thread, const unsigned char* data, size_t len,
 #define DBG_TV 16
 #define DBG_CI 48
 
-static int g_upval_layout; /* 0 unknown, 1 inline uprefs, 2 UpVal* array */
+/* This client stores upvalues inline at cl+0x20 (16-byte TValues), proven by
+ * calibration: a probe closing over two distinct runtime doubles shows them at
+ * cl+0x20 and cl+0x30 with tag 3 at +12.  Closure layout is therefore
+ * env@0x10 (shared), Proto*@0x18, uprefs[]@0x20 - NOT the upstream 40/48. */
+static int g_upval_layout = 1; /* 1 inline uprefs @ cl+0x20 */
 /*
  * The lua_State of the client is not the upstream one: the field offsets
  * are found at runtime instead of being assumed.  Until they are known the
@@ -875,7 +879,7 @@ static int g_upval_layout; /* 0 unknown, 1 inline uprefs, 2 UpVal* array */
  * is what crashed the client once already.
  */
 static int g_top_off;      /* offset of lua_State::top, 0 = unknown */
-static int g_ci_off;       /* offset of lua_State::ci, 0 = unknown */
+static int g_ci_off = 0x20; /* offset of lua_State::ci (client); calibrated keeps this */
 static int g_stack_off;    /* offset of lua_State::stack, 0 = unknown */
 static int g_tag_num = 3;  /* the TValue tag of a number (client fork) */
 static int g_tag_str = 5;  /* the TValue tag of a string */
@@ -918,7 +922,9 @@ static int dbg_proto_ok(void* p)
 {
     if (!p || !page_is_mapped(p))
         return 0;
-    if (!page_is_mapped(*(void**)((char*)p + 24)))
+    /* a real Proto carries its source TString at +0x40 (mapped); the older
+     * proxy at +0x18 is nil in this client, so validate via the source ptr. */
+    if (!page_is_mapped(*(void**)((char*)p + 0x40)))
         return 0;
     return 1;
 }
@@ -928,10 +934,10 @@ static char* dbg_upvalue(void* cl, int n)
     if (!cl || n <= 0)
         return 0;
     if (g_upval_layout == 1)
-        return (char*)cl + 48 + (n - 1) * DBG_TV;
+        return (char*)cl + 32 + (n - 1) * DBG_TV;
     if (g_upval_layout == 2)
     {
-        void** arr = (void**)((char*)cl + 48);
+        void** arr = (void**)((char*)cl + 32);
         void* up;
         char* v;
         if (!page_is_mapped(arr))
@@ -995,7 +1001,78 @@ static int dbg_calibrate(void* cl)
         }
     }
 
-    in = (char*)cl + 48;
+    /* C1 discovery: identify the Proto* and its internal layout.  Dump the
+     * candidate pointers in the closure header (cl+0x08 gclist, cl+0x10 env,
+     * cl+0x18 Proto*), then follow each heap-pointer field of the Proto one
+     * level deep so arrays like Proto->k (constants), ->code and ->p are
+     * revealed (first 6 qwords of each heap target). */
+    {
+        int ci;
+        for (ci = 0; ci < 3; ci++)
+        {
+            int coff = 8 + ci * 8; /* 0x08, 0x10, 0x18 */
+            void* P = *(void**)((char*)cl + coff);
+            int o;
+            if (!P || !page_is_mapped(P))
+                continue;
+            wieen_log("wieen: dbg cand cl+0x%x -> %p :\n", coff, P);
+            for (o = 0; o <= 0xF8; o += 8)
+            {
+                if (!page_is_mapped((char*)P + o))
+                    break;
+                wieen_log("wieen:   cand+0x%x = %p\n", o,
+                          *(void**)((char*)P + o));
+            }
+            if (coff != 0x18)
+                continue; /* only follow the Proto candidate */
+            for (o = 0; o <= 0xF8; o += 8)
+            {
+                void* Q = *(void**)((char*)P + o);
+                int z;
+                if (!Q || !page_is_mapped(Q))
+                    continue;
+                if ((unsigned long long)Q < 0x700000000000ULL)
+                    continue; /* skip small ints / non-heap */
+                wieen_log("wieen:     ->p+0x%x [%p]:", o, Q);
+                for (z = 0; z < 4; z++)
+                {
+                    if (!page_is_mapped((char*)Q + z * 8))
+                        break;
+                    wieen_log(" %016llx",
+                              *(unsigned long long*)((char*)Q + z * 8));
+                }
+                wieen_log("\n");
+                /* Follow each qword of Q as a potential heap object and show
+                 * its ASCII + header bytes so TStrings ("ua","ub","v1") and
+                 * nested Protos (b7=nups, b4=numparams) become visible. */
+                for (z = 0; z < 4; z++)
+                {
+                    void* R = *(void**)((char*)Q + z * 8);
+                    unsigned char* rb;
+                    char buf[25];
+                    int b = 0;
+                    if (!R || !page_is_mapped(R))
+                        continue;
+                    if ((unsigned long long)R < 0x700000000000ULL)
+                        continue;
+                    for (b = 0; b < 24; b++)
+                    {
+                        char c;
+                        if (!page_is_mapped((char*)R + b))
+                            break;
+                        c = ((char*)R)[b];
+                        buf[b] = (c >= 32 && c < 127) ? c : '.';
+                    }
+                    buf[b] = '\0';
+                    rb = (unsigned char*)R;
+                    wieen_log("wieen:        [%p] '%s' b0=%02x b4=%02x b7=%02x\n",
+                              R, buf, rb[0], rb[4], rb[7]);
+                }
+            }
+        }
+    }
+
+    in = (char*)cl + 32;
     if (page_is_mapped(in) && *(int*)(in + 12) == g_tag_num &&
         *(double*)in == 123456789.0)
     {
@@ -1345,9 +1422,10 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
     else if (strcmp(op, "guc") == 0)
     {
         void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
         unsigned nu = 0;
-        if (cl && page_is_mapped(cl))
-            nu = *(unsigned char*)((char*)cl + 17);
+        if (pr && page_is_mapped(pr))
+            nu = *(unsigned char*)((char*)pr + 7); /* Proto->nups */
         DBG_PUSHNUM((double)nu);
     }
     else if (strcmp(op, "su") == 0)
@@ -1364,12 +1442,12 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
     else if (strcmp(op, "gi") == 0)
     {
         void* cl = *(void**)obj;
-        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
         if (pr && page_is_mapped(pr))
         {
-            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 16));
-            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 17));
-            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 18));
+            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 7)); /* nups */
+            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 4)); /* numparams */
+            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 5)); /* is_vararg */
         }
         else
         {
@@ -1424,8 +1502,8 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
     else if (strcmp(op, "gc") == 0)
     {
         void* cl = *(void**)obj;
-        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
-        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 24) : 0;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
+        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 112) : 0;
         int idx = dbg_slot_num(aslot);
         char* tv = k && idx >= 1 ? k + (idx - 1) * DBG_TV : 0;
         if (dbg_tv_const(tv))
@@ -1436,18 +1514,17 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
     else if (strcmp(op, "gcc") == 0)
     {
         void* cl = *(void**)obj;
-        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
-        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 24) : 0;
-        int i = 0;
-        while (k && i < 4096 && dbg_tv_const(k + i * DBG_TV))
-            i++;
-        DBG_PUSHNUM(i);
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
+        int cnt = pr && page_is_mapped(pr) ? *(int*)((char*)pr + 0xb8) : 0;
+        if (cnt < 0 || cnt > 4096)
+            cnt = 0;
+        DBG_PUSHNUM(cnt);
     }
     else if (strcmp(op, "sc") == 0)
     {
         void* cl = *(void**)obj;
-        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
-        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 24) : 0;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
+        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 112) : 0;
         int idx = dbg_slot_num(aslot);
         char* tv = k && idx >= 1 ? k + (idx - 1) * DBG_TV : 0;
         if (tv && page_is_mapped(tv) && page_is_mapped(cslot))
@@ -1456,27 +1533,25 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
     else if (strcmp(op, "gcc2") == 0 || strcmp(op, "gpc") == 0)
     {
         void* cl = *(void**)obj;
-        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
-        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 40) : 0;
-        int i = 0;
-        while (pp && i < 1024 && dbg_proto_ok(pp[i]))
-            i++;
-        DBG_PUSHNUM(i);
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
+        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 16) : 0;
+        int cnt = pr && page_is_mapped(pr) ? *(int*)((char*)pr + 0xb4) : 0;
+        if (cnt < 0 || cnt > 1024)
+            cnt = 0;
+        DBG_PUSHNUM(cnt);
     }
     else if (strcmp(op, "gp") == 0)
     {
         void* cl = *(void**)obj;
-        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
-        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 40) : 0;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
+        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 16) : 0;
         void* tmpl = *(void**)cslot;
         int idx = dbg_slot_num(aslot);
         void* cp = pp && idx >= 1 ? pp[idx - 1] : 0;
         if (cp && dbg_proto_ok(cp) && tmpl && page_is_mapped(tmpl) &&
-            *(unsigned char*)((char*)cp + 16) == 0)
+            *(unsigned char*)((char*)cp + 7) == 0)
         {
-            *(void**)((char*)tmpl + 40) = cp;
-            *(unsigned char*)((char*)tmpl + 18) =
-                *(unsigned char*)((char*)cp + 19);
+            *(void**)((char*)tmpl + 24) = cp; /* closure Proto* @ 0x18 */
             wieen_log("wieen: debug proto %d of %p -> closure %p\n", idx, cl,
                       tmpl);
             DBG_PUSH(cslot);
@@ -1485,7 +1560,7 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         {
             wieen_log("wieen: debug proto %d refused (proto %p upvalues %d)\n",
                       idx, cp,
-                      cp ? (int)*(unsigned char*)((char*)cp + 16) : -1);
+                      cp ? (int)*(unsigned char*)((char*)cp + 7) : -1);
             DBG_PUSHNIL();
         }
     }

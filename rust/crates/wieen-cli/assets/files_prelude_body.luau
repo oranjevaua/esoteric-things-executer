@@ -1176,7 +1176,11 @@ do
     end
     function d.getupvalue(f, i)
         if not ready() then return nil end
-        return raw("gu", f, i, nil, nil)
+        -- Roblox ships bytecode without debug names, so the name is "" and
+        -- only the value is real.  Index is 1-based and must be in range.
+        local c = num(raw("guc", f, nil, nil, nil))
+        if i < 1 or i > c then return nil end
+        return "", raw("gu", f, i, nil, nil)
     end
     function d.getupvalues(f)
         local out = {}
@@ -1217,6 +1221,15 @@ do
     function d.setstack(level, idx, v)
         if not ready() then return end
         raw("ss", nil, level, idx, v)
+    end
+    function d.getlocal(level, idx)
+        if not ready() then return nil end
+        -- debug names are stripped, so return "" as the name and the real
+        -- value from the frame's stack slot (1-based).  Out of range -> nil.
+        if type(level) == "function" then return nil end
+        local v = raw("gs", nil, level, idx, nil)
+        if v == nil then return nil end
+        return "", v
     end
     function d.getproto(f, i, recursive)
         if not ready() then return nil end
