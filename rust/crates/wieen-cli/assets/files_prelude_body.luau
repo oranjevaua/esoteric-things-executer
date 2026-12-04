@@ -991,6 +991,16 @@ getstack = getstack or function() return {} end
 getcallbackvalue = getcallbackvalue or function() return nil end
 getscriptbytecode = getscriptbytecode or function() return nil end
 getscripthash = getscripthash or function() return nil end
+-- a function is already a closure: hand it back. a Script/LocalScript's main
+-- closure is engine-internal and out of reach of a client script, so nil.
+getscriptclosure = getscriptclosure or function(target)
+    if type(target) == "function" then return target end
+    return nil
+end
+getscriptfunction = getscriptfunction or function(target)
+    if type(target) == "function" then return target end
+    return nil
+end
 decompile = decompile or function()
     return "-- decompile is not available in this executor"
 end
@@ -1099,7 +1109,7 @@ do
         "setnamecallmethod", "getnamecallmethod", "getconnections",
         "getgc", "getreg", "getupvalues", "getconstants", "setupvalue",
         "getproto", "getstack", "getcallbackvalue", "getscriptbytecode",
-        "getscripthash", "decompile", "hookfunction", "hookmetamethod",
+        "getscripthash", "getscriptclosure", "getscriptfunction", "decompile", "hookfunction", "hookmetamethod",
         "gethiddenproperty", "sethiddenproperty", "base64", "crypt",
         "http", "syn", "fluxus", "krnl", "toclipboard", "writeclipboard",
         "getsynasset", "queueonteleport", "getexecutorname",
