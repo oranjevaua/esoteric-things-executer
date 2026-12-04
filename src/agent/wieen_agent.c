@@ -311,12 +311,22 @@ static int take_flag_file(const char* name)
 /* The map of memory of the agent is a snapshot and the client keeps
  * mapping more, so a dump asks the kernel about the page itself. */
 static int in_client_text(unsigned long p);
+static int map_perm(const void* p);
 
 static int page_is_mapped(const void* p)
 {
     unsigned long page = (unsigned long)p & ~0xFFFUL;
     unsigned char vec[1];
-    return mincore((void*)page, 0x1000, vec) == 0;
+    if (mincore((void*)page, 0x1000, vec) != 0)
+        return 0;
+    /*
+     * mincore reports a PROT_NONE (guard) page as present, so a write
+     * there would fault.  Ask the map snapshot for the permissions and
+     * treat a known no-access page as unmapped.
+     */
+    if (map_perm((void*)page) == 0)
+        return 0;
+    return 1;
 }
 
 /*
@@ -585,6 +595,7 @@ struct maprange
 {
     unsigned long lo;
     unsigned long hi;
+    int rw; /* bit0 readable, bit1 writable; 0 = PROT_NONE */
 };
 
 static struct maprange g_maps[16384];
@@ -603,10 +614,12 @@ static void refresh_maps(void)
     while (count < (int)(sizeof(g_maps) / sizeof(g_maps[0])) && fgets(line, sizeof(line), f))
     {
         unsigned long lo, hi;
-        if (sscanf(line, "%lx-%lx", &lo, &hi) != 2)
+        char perms[8] = {0};
+        if (sscanf(line, "%lx-%lx %7s", &lo, &hi, perms) < 2)
             continue;
         g_maps[count].lo = lo;
         g_maps[count].hi = hi;
+        g_maps[count].rw = (perms[0] == 'r' ? 1 : 0) | (perms[1] == 'w' ? 2 : 0);
         count++;
     }
     fclose(f);
@@ -633,6 +646,34 @@ static int map_contains(void* p)
         if (a >= g_maps[i].lo && a < g_maps[i].hi)
             return 1;
     return 0;
+}
+
+/*
+ * The permission of the range that holds p: 1 if readable or writable,
+ * 0 if known to be PROT_NONE, -1 if the snapshot does not know the page
+ * (it grew after the snapshot was taken).  The ranges are sorted, so a
+ * binary search keeps this cheap next to the mincore syscall above.
+ */
+static int map_perm(const void* p)
+{
+    unsigned long a = (unsigned long)p;
+    int lo = 0, hi = g_mapcount - 1, best = -1;
+    while (lo <= hi)
+    {
+        int mid = (lo + hi) >> 1;
+        if (a < g_maps[mid].lo)
+            hi = mid - 1;
+        else if (a >= g_maps[mid].hi)
+            lo = mid + 1;
+        else
+        {
+            best = mid;
+            break;
+        }
+    }
+    if (best < 0)
+        return -1;
+    return g_maps[best].rw != 0 ? 1 : 0;
 }
 
 static int is_mapped(void* p)
