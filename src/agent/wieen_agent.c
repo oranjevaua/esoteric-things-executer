@@ -843,6 +843,673 @@ static int load_loadstring(void* thread, const unsigned char* data, size_t len,
     return 0;
 }
 
+/* ------------------------------------------------------------------ *
+ * Phase C1: the engine half of the debug library.
+ *
+ * The chunk yields its arguments as real values - coroutine.yield(obj, a,
+ * b, c, "\1d:"..op) - so the top of the thread holds the marker and the
+ * four slots under it hold the live objects.  Nothing is serialized: the
+ * agent reads and writes the client's TValue stacks and Proto tables in
+ * place.
+ *
+ * The notable layouts (VM/src/lobject.h, lstate.h of the Luau the client
+ * is built from):
+ *   TValue           value @0, tt @12, 16 bytes
+ *   Closure          isC @16, nupvalues @17, stacksize @18, p @40,
+ *                    uprefs[] @48 (this Luau) or UpVal*[] @48 (older)
+ *   Proto            nups @16, numparams @17, is_vararg @18,
+ *                    maxstacksize @19, k @24, code @32, p @40
+ *   CallInfo         base @0, func @8, top @16, p @24, 48 bytes
+ * Every read is validated and every guess is announced in agent.log, so a
+ * client that disagrees with these offsets degrades to a nil answer
+ * instead of corrupting the state.
+ * ------------------------------------------------------------------ */
+#define DBG_TV 16
+#define DBG_CI 48
+
+static int g_upval_layout; /* 0 unknown, 1 inline uprefs, 2 UpVal* array */
+/*
+ * The lua_State of the client is not the upstream one: the field offsets
+ * are found at runtime instead of being assumed.  Until they are known the
+ * debug op only reads and answers nil - a wrong write into a live state
+ * is what crashed the client once already.
+ */
+static int g_top_off;      /* offset of lua_State::top, 0 = unknown */
+static int g_ci_off;       /* offset of lua_State::ci, 0 = unknown */
+static int g_stack_off;    /* offset of lua_State::stack, 0 = unknown */
+static int g_tag_num = 3;  /* the TValue tag of a number (client fork) */
+static int g_tag_str = 5;  /* the TValue tag of a string */
+
+static int dbg_slot_num(const char* tv)
+{
+    if (!tv || !page_is_mapped(tv) || *(int*)(tv + 12) != g_tag_num)
+        return 0;
+    return (int)*(double*)tv;
+}
+
+static int dbg_tv_any(const char* tv)
+{
+    int tag;
+    if (!tv || !page_is_mapped(tv))
+        return 0;
+    tag = *(int*)(tv + 12);
+    if (tag < 0 || tag > 9)
+        return 0;
+    if (tag == 0)
+        return *(unsigned long*)tv == 0;
+    if (tag == 5 || tag == 6 || tag == 7 || tag == 8 || tag == 9)
+        return page_is_mapped(*(void**)tv);
+    return 1; /* boolean, number, light userdata, vector */
+}
+
+static int dbg_tv_const(const char* tv)
+{
+    if (!tv || !page_is_mapped(tv))
+        return 0;
+    int tag = *(int*)(tv + 12);
+    if (tag == 0 || tag == g_tag_num || tag == g_tag_str)
+        return tag == g_tag_str ? page_is_mapped(*(void**)tv) : 1;
+    if (tag == 1 || tag == 2 || tag == 4)
+        return 1;
+    return 0;
+}
+
+static int dbg_proto_ok(void* p)
+{
+    if (!p || !page_is_mapped(p))
+        return 0;
+    if (!page_is_mapped(*(void**)((char*)p + 24)))
+        return 0;
+    return 1;
+}
+
+static char* dbg_upvalue(void* cl, int n)
+{
+    if (!cl || n <= 0)
+        return 0;
+    if (g_upval_layout == 1)
+        return (char*)cl + 48 + (n - 1) * DBG_TV;
+    if (g_upval_layout == 2)
+    {
+        void** arr = (void**)((char*)cl + 48);
+        void* up;
+        char* v;
+        if (!page_is_mapped(arr))
+            return 0;
+        up = arr[n - 1];
+        if (!up || !page_is_mapped(up))
+            return 0;
+        v = *(char**)((char*)up + 24); /* UpVal->v */
+        if (v && page_is_mapped(v))
+            return v;
+        return (char*)up + 32; /* &UpVal->u.value */
+    }
+    return 0;
+}
+
+/*
+ * Probe which closure layout the client uses.  The probe closure closes
+ * over the exact number 123456789, so the two candidate words are told
+ * apart by their contents and not by a guess.
+ */
+static int dbg_calibrate(void* cl)
+{
+    char* in;
+    void** arr;
+    void* v;
+    int off;
+    int k;
+
+    if (!cl || !page_is_mapped(cl))
+        return 0;
+
+    wieen_log("wieen: debug cal closure %p\n", cl);
+    for (off = 0; off <= 0x70; off += 8)
+        wieen_log("wieen: debug cal cl+0x%x = %p\n", off,
+                  *(void**)((char*)cl + off));
+    for (off = 0x20; off <= 0x200; off += 0x10)
+    {
+        double d;
+        if (!page_is_mapped((char*)cl + off + 16))
+            break;
+        d = *(double*)((char*)cl + off);
+        if (d == 123456789.0)
+            wieen_log("wieen: debug cal double at +0x%x tag %d\n", off,
+                      *(int*)((char*)cl + off + 12));
+    }
+    for (k = 0; k < 8; k++)
+    {
+        void* pp = *(void**)((char*)cl + 32 + k * 8);
+        if (!pp || !page_is_mapped(pp))
+            continue;
+        for (off = 0; off <= 0x80; off += 8)
+        {
+            double d;
+            if (!page_is_mapped((char*)pp + off + 16))
+                break;
+            d = *(double*)((char*)pp + off);
+            if (d == 123456789.0)
+                wieen_log("wieen: debug cal [[cl+0x%x]+0x%x] is the value "
+                          "(tag %d)\n",
+                          32 + k * 8, off, *(int*)((char*)pp + off + 12));
+        }
+    }
+
+    in = (char*)cl + 48;
+    if (page_is_mapped(in) && *(int*)(in + 12) == g_tag_num &&
+        *(double*)in == 123456789.0)
+    {
+        g_upval_layout = 1;
+        wieen_log("wieen: debug upvalues are inline uprefs (layout 1)\n");
+        return 1;
+    }
+
+    arr = (void**)((char*)cl + 48);
+    if (page_is_mapped(arr) && arr[0] && page_is_mapped(arr[0]))
+    {
+        v = *(void**)((char*)arr[0] + 24);
+        if (v && page_is_mapped(v) && *(int*)((char*)v + 12) == g_tag_num &&
+            *(double*)v == 123456789.0)
+        {
+            g_upval_layout = 2;
+            wieen_log("wieen: debug upvalues are UpVal* (layout 2, v)\n");
+            return 1;
+        }
+        v = (char*)arr[0] + 32;
+        if (page_is_mapped(v) && *(int*)(v + 12) == g_tag_num &&
+            *(double*)v == 123456789.0)
+        {
+            g_upval_layout = 2;
+            wieen_log("wieen: debug upvalues are UpVal* (layout 2, u.value)\n");
+            return 1;
+        }
+    }
+    wieen_log("wieen: debug upvalue layout unknown\n");
+    return 0;
+}
+
+static char* dbg_frame(void* thread, int level)
+{
+    char* ci;
+    char* p;
+    int k;
+
+    if (!g_ci_off || !thread)
+        return 0;
+
+    ci = *(char**)((char*)thread + g_ci_off);
+    if (!ci || !page_is_mapped(ci))
+        return 0;
+
+    p = ci;
+    for (k = 0; k < level + 2; k++)
+    {
+        char* q = p - DBG_CI;
+        char* base;
+        char* func;
+        char* top;
+
+        if (!page_is_mapped(q))
+            return 0;
+        base = *(char**)(q);
+        func = *(char**)(q + 8);
+        top = *(char**)(q + 16);
+        if (!base || !func || !top)
+            return 0;
+        if (!page_is_mapped(base) || !page_is_mapped(func) ||
+            !page_is_mapped(top))
+            return 0;
+        /* in every frame the base is the slot right after the function */
+        if (base != func + DBG_TV || top < base || top > base + 250 * DBG_TV)
+            return 0;
+        p = q;
+    }
+    return p;
+}
+
+/*
+ * The client's lua_State layout is found by content, not by memory of a
+ * build: the marker string sits in the last live slot, so the word that
+ * points at that slot is `top`.  The TString pointer in the slot is
+ * compared with the data pointer the client returned for the same string,
+ * which makes the match exact whatever TString looks like.
+ */
+static int dbg_offsets(void* thread, const char* marker)
+{
+    int off;
+    int matches = 0;
+    int found_off = 0;
+    int found_tag = -1;
+    char* data = (char*)marker;
+    char* real_top;
+
+    if (g_top_off)
+        return 1;
+    if (!thread || !data || !page_is_mapped(data))
+        return 0;
+
+    for (off = 0x18; off <= 0x200; off += 8)
+    {
+        char* cand = *(char**)((char*)thread + off);
+        char* slot;
+        void* s;
+        int d;
+
+        if (!cand || !page_is_mapped(cand) || !page_is_mapped(cand - 16))
+            continue;
+        slot = cand - 16;
+        s = *(void**)slot;
+        if (!s || !page_is_mapped(s))
+            continue;
+        for (d = 8; d <= 96; d += 8)
+        {
+            if ((char*)s + d == data)
+            {
+                if (!found_off)
+                {
+                    found_off = off;
+                    found_tag = *(int*)(slot + 12);
+                }
+                matches++;
+                break;
+            }
+        }
+    }
+
+    if (!found_off)
+    {
+        wieen_log("wieen: debug cannot find lua_State::top\n");
+        return 0;
+    }
+
+    real_top = *(char**)((char*)thread + found_off);
+    wieen_log("wieen: debug lua_State::top at +0x%x (string tag %d, %d "
+              "match%s)\n",
+              found_off, found_tag, matches, matches == 1 ? "" : "es");
+
+    /*
+     * `ci` is found by the frame invariant: base is the slot right after
+     * the function.  Several fields point at CallInfo arrays, so every
+     * candidate is logged and one whose `top` covers the live top wins.
+     */
+    for (off = 0x18; off <= 0x200; off += 8)
+    {
+        char* p = *(char**)((char*)thread + off);
+        char* base;
+        char* func;
+        char* ctop;
+
+        if (!p || !page_is_mapped(p) || !page_is_mapped(p + 24))
+            continue;
+        base = *(char**)(p);
+        func = *(char**)(p + 8);
+        ctop = *(char**)(p + 16);
+        if (!base || !func || !ctop)
+            continue;
+        if (!page_is_mapped(base) || !page_is_mapped(func) ||
+            !page_is_mapped(ctop))
+            continue;
+        if (base != func + DBG_TV)
+            continue;
+        wieen_log("wieen: debug ci candidate +0x%x base=%p func=%p top=%p "
+                  "p=%p (live top %p)\n",
+                  off, (void*)base, (void*)func, (void*)ctop,
+                  *(void**)(p + 24), (void*)real_top);
+        if (!g_ci_off && ctop >= real_top && ctop <= base + 250 * DBG_TV)
+            g_ci_off = off;
+    }
+
+    if (g_ci_off)
+        wieen_log("wieen: debug lua_State::ci at +0x%x\n", g_ci_off);
+    else
+        wieen_log("wieen: debug cannot find lua_State::ci, levels are off\n");
+
+    if (found_tag >= 0)
+        g_tag_str = found_tag;
+    g_top_off = found_off;
+    return 1;
+}
+
+/*
+ * Handle one "\1d:<op>" yield.  Results overwrite the argument slots from
+ * the object slot upward, so everything written lies inside the area the
+ * yield itself owns.
+ */
+static void dbg_run(void* thread, const char* marker, int* nargs_out)
+{
+    const char* op = marker + 3;
+    char* top;
+    char* cslot;
+    char* bslot;
+    char* aslot;
+    char* obj;
+    char* base;
+    int n = 0;
+    int i;
+
+    *nargs_out = 0;
+
+    if (!thread || !page_is_mapped((void*)thread))
+        return;
+
+    /*
+     * Nothing is read from the state before its layout is known: an unknown
+     * `top` is a guess, and a guess here is a write into a live object (the
+     * client died exactly that way once).
+     */
+    if (!dbg_offsets(thread, marker))
+        return;
+
+    if (strcmp(op, "raw") == 0)
+    {
+        char* t0 = *(char**)((char*)thread + g_top_off);
+        void* objcl = 0;
+        int off;
+
+        if (!page_is_mapped(t0))
+            return;
+        if (page_is_mapped(t0 - 80))
+            objcl = *(void**)(t0 - 80);
+        wieen_log("wieen: raw top=%p ci_off=0x%x obj=%p\n", (void*)t0,
+                  g_ci_off, objcl);
+        for (i = 0; i < 10; i++)
+        {
+            char* s = t0 - DBG_TV * (i + 1);
+            if (!page_is_mapped(s))
+                break;
+            wieen_log("wieen: raw slot -%d val=%p tag=%d\n", i + 1,
+                      *(void**)s, *(int*)(s + 12));
+        }
+        for (off = 0x18; off <= 0x240; off += 8)
+        {
+            void* w = *(void**)((char*)thread + off);
+            if (!w)
+                continue;
+            wieen_log("wieen: raw word +0x%x = %p%s%s\n", off, w,
+                      w == objcl ? " [==obj]" : "",
+                      ((char*)w == (char*)t0 - 80) ? " [==base]" : "");
+        }
+        for (off = 0x18; off <= 0x240; off += 8)
+        {
+            char* p = *(char**)((char*)thread + off);
+            char* b;
+            char* f;
+            char* t;
+            char* pr;
+            int ftag;
+            int fval;
+            long dist;
+
+            if (!p || !page_is_mapped(p) || !page_is_mapped(p + 47))
+                continue;
+            b = *(char**)(p);
+            f = *(char**)(p + 8);
+            t = *(char**)(p + 16);
+            pr = *(char**)(p + 24);
+            dist = (page_is_mapped(b) && page_is_mapped(f)) ? (long)(b - f)
+                                                            : 0x7fffffff;
+            ftag = (f && page_is_mapped(f + 16)) ? *(int*)(f + 12) : -1;
+            fval = (f && page_is_mapped(f) && *(void**)f == objcl);
+            wieen_log("wieen: raw ci +0x%x b=%p f=%p t=%p p=%p ftag=%d "
+                      "fval=%d dist=%ld\n",
+                      off, (void*)b, (void*)f, (void*)t, (void*)pr, ftag,
+                      fval, dist);
+        }
+        *nargs_out = 0;
+        return;
+    }
+
+    top = *(char**)((char*)thread + g_top_off);
+    cslot = top - 32;
+    bslot = top - 48;
+    aslot = top - 64;
+    obj = top - 80;
+    base = obj;
+
+
+#define DBG_PUSH(tv)                                                          \
+    do                                                                        \
+    {                                                                         \
+        if (page_is_mapped(tv))                                               \
+            memcpy(base + n * DBG_TV, (tv), DBG_TV);                          \
+        else                                                                  \
+        {                                                                     \
+            memset(base + n * DBG_TV, 0, DBG_TV);                             \
+            *(int*)(base + n * DBG_TV + 12) = 0;                              \
+        }                                                                     \
+        n++;                                                                  \
+    } while (0)
+#define DBG_PUSHNUM(d)                                                        \
+    do                                                                        \
+    {                                                                         \
+        *(double*)(base + n * DBG_TV) = (d);                                  \
+        *(int*)(base + n * DBG_TV + 12) = g_tag_num;                          \
+        n++;                                                                  \
+    } while (0)
+#define DBG_PUSHNIL()                                                         \
+    do                                                                        \
+    {                                                                         \
+        memset(base + n * DBG_TV, 0, DBG_TV);                                 \
+        n++;                                                                  \
+    } while (0)
+
+    if (!page_is_mapped(top) || !page_is_mapped(obj))
+    {
+        *nargs_out = 0;
+        return;
+    }
+
+    if (strcmp(op, "cal") == 0)
+    {
+        void* cl = *(void**)obj;
+        /* the slot c carries the number 123.5, so the number tag of this
+         * client (its TValue tags are not the upstream ones) is learnt too */
+        if (page_is_mapped(cslot) && *(double*)cslot == 123.5)
+        {
+            g_tag_num = *(int*)(cslot + 12);
+            wieen_log("wieen: debug number tag is %d\n", g_tag_num);
+        }
+        DBG_PUSHNUM(dbg_calibrate(cl));
+        DBG_PUSHNUM(g_top_off);
+        DBG_PUSHNUM(g_ci_off);
+    }
+    else if (strcmp(op, "dump") == 0)
+    {
+        char* ci = g_ci_off ? *(char**)((char*)thread + g_ci_off) : 0;
+        wieen_log("wieen: debug dump top_off=0x%x ci_off=0x%x upval=%d "
+                  "ci=%p top=%p\n",
+                  g_top_off, g_ci_off, g_upval_layout, (void*)ci,
+                  (void*)(*(char**)((char*)thread + g_top_off)));
+        for (i = 0; i < 6 && ci && page_is_mapped(ci - i * DBG_CI); i++)
+        {
+            char* fr = ci - i * DBG_CI;
+            wieen_log("wieen:   frame %d base=%p func=%p top=%p p=%p\n", i,
+                      *(void**)fr, *(void**)(fr + 8), *(void**)(fr + 16),
+                      *(void**)(fr + 24));
+        }
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "gu") == 0 || strcmp(op, "gun") == 0)
+    {
+        void* cl = *(void**)obj;
+        int idx = dbg_slot_num(aslot);
+        char* u;
+        if (!g_upval_layout)
+            dbg_calibrate(cl);
+        u = dbg_upvalue(cl, idx);
+        if (dbg_tv_any(u))
+            DBG_PUSH(u);
+        else
+            DBG_PUSHNIL();
+    }
+    else if (strcmp(op, "guc") == 0)
+    {
+        void* cl = *(void**)obj;
+        unsigned nu = 0;
+        if (cl && page_is_mapped(cl))
+            nu = *(unsigned char*)((char*)cl + 17);
+        DBG_PUSHNUM((double)nu);
+    }
+    else if (strcmp(op, "su") == 0)
+    {
+        void* cl = *(void**)obj;
+        int idx = dbg_slot_num(aslot);
+        char* u;
+        if (!g_upval_layout)
+            dbg_calibrate(cl);
+        u = dbg_upvalue(cl, idx);
+        if (u && page_is_mapped(cslot))
+            memcpy(u, cslot, DBG_TV);
+    }
+    else if (strcmp(op, "gi") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        if (pr && page_is_mapped(pr))
+        {
+            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 16));
+            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 17));
+            DBG_PUSHNUM(*(unsigned char*)((char*)pr + 18));
+        }
+        else
+        {
+            DBG_PUSHNUM(0);
+            DBG_PUSHNUM(0);
+            DBG_PUSHNUM(0);
+        }
+    }
+    else if (strcmp(op, "gs") == 0)
+    {
+        char* fr = dbg_frame(thread, dbg_slot_num(aslot));
+        int idx = dbg_slot_num(bslot);
+        if (fr)
+        {
+            char* fbase = *(char**)(fr);
+            char* ftop = *(char**)(fr + 16);
+            if (idx >= 1 && fbase && ftop && ftop > fbase)
+            {
+                char* tv = fbase + (idx - 1) * DBG_TV;
+                if (tv + DBG_TV <= ftop && page_is_mapped(tv))
+                    DBG_PUSH(tv);
+                else
+                    DBG_PUSHNIL();
+            }
+            else if (fbase && ftop && ftop >= fbase)
+            {
+                int cnt = (int)((ftop - fbase) / DBG_TV);
+                if (cnt < 0 || cnt > 250)
+                    cnt = 0;
+                DBG_PUSHNUM(cnt);
+            }
+            else
+                DBG_PUSHNUM(0);
+        }
+        else
+            DBG_PUSHNUM(0);
+    }
+    else if (strcmp(op, "ss") == 0)
+    {
+        char* fr = dbg_frame(thread, dbg_slot_num(aslot));
+        int idx = dbg_slot_num(bslot);
+        if (fr && idx >= 1)
+        {
+            char* fbase = *(char**)(fr);
+            char* ftop = *(char**)(fr + 16);
+            char* tv = fbase + (idx - 1) * DBG_TV;
+            if (fbase && ftop && tv + DBG_TV <= ftop &&
+                page_is_mapped(tv) && page_is_mapped(cslot))
+                memcpy(tv, cslot, DBG_TV);
+        }
+    }
+    else if (strcmp(op, "gc") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 24) : 0;
+        int idx = dbg_slot_num(aslot);
+        char* tv = k && idx >= 1 ? k + (idx - 1) * DBG_TV : 0;
+        if (dbg_tv_const(tv))
+            DBG_PUSH(tv);
+        else
+            DBG_PUSHNIL();
+    }
+    else if (strcmp(op, "gcc") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 24) : 0;
+        int i = 0;
+        while (k && i < 4096 && dbg_tv_const(k + i * DBG_TV))
+            i++;
+        DBG_PUSHNUM(i);
+    }
+    else if (strcmp(op, "sc") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        char* k = pr && page_is_mapped(pr) ? *(char**)((char*)pr + 24) : 0;
+        int idx = dbg_slot_num(aslot);
+        char* tv = k && idx >= 1 ? k + (idx - 1) * DBG_TV : 0;
+        if (tv && page_is_mapped(tv) && page_is_mapped(cslot))
+            memcpy(tv, cslot, DBG_TV);
+    }
+    else if (strcmp(op, "gcc2") == 0 || strcmp(op, "gpc") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 40) : 0;
+        int i = 0;
+        while (pp && i < 1024 && dbg_proto_ok(pp[i]))
+            i++;
+        DBG_PUSHNUM(i);
+    }
+    else if (strcmp(op, "gp") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 40) : 0;
+        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 40) : 0;
+        void* tmpl = *(void**)cslot;
+        int idx = dbg_slot_num(aslot);
+        void* cp = pp && idx >= 1 ? pp[idx - 1] : 0;
+        if (cp && dbg_proto_ok(cp) && tmpl && page_is_mapped(tmpl) &&
+            *(unsigned char*)((char*)cp + 16) == 0)
+        {
+            *(void**)((char*)tmpl + 40) = cp;
+            *(unsigned char*)((char*)tmpl + 18) =
+                *(unsigned char*)((char*)cp + 19);
+            wieen_log("wieen: debug proto %d of %p -> closure %p\n", idx, cl,
+                      tmpl);
+            DBG_PUSH(cslot);
+        }
+        else
+        {
+            wieen_log("wieen: debug proto %d refused (proto %p upvalues %d)\n",
+                      idx, cp,
+                      cp ? (int)*(unsigned char*)((char*)cp + 16) : -1);
+            DBG_PUSHNIL();
+        }
+    }
+    else
+    {
+        wieen_log("wieen: unknown debug op %s\n", op);
+        DBG_PUSHNIL();
+    }
+
+#undef DBG_PUSH
+#undef DBG_PUSHNUM
+#undef DBG_PUSHNIL
+
+    if (n > 8)
+        n = 8;
+    if (!page_is_mapped(base + n * DBG_TV - DBG_TV))
+    {
+        *nargs_out = 0;
+        return;
+    }
+    *(char**)((char*)thread + g_top_off) = base + n * DBG_TV;
+    *nargs_out = n;
+}
+
 static int run_one(void* parent, const unsigned char* chunk, size_t bclen,
                    const char** message, size_t* messagelen)
 {
@@ -1608,6 +2275,21 @@ static int run_one(void* parent, const unsigned char* chunk, size_t bclen,
                  */
                 size_t srclen = 0;
                 const char* src = g_tolstring(thread, -1, &srclen);
+
+                /*
+                 * A yield whose marker is "\1d:<op>" is the engine half of
+                 * the debug library: the four slots under the marker hold
+                 * the live objects, and the answer goes back as the result
+                 * of the yield.
+                 */
+                if (src && srclen > 3 && memcmp(src, "\1d:", 3) == 0)
+                {
+                    int dn = 0;
+                    wieen_log("wieen: debug op '%.14s'\n", src);
+                    dbg_run(thread, src, &dn);
+                    nargs = dn;
+                    continue;
+                }
 
                 /*
                  * A yield with a number is the wait of a script: the
@@ -3004,6 +3686,22 @@ static void* watcher_thread(void* arg)
     for (;;)
     {
         usleep(2000000);
+
+        {
+            static unsigned long last_hits;
+            unsigned long hits =
+                __atomic_load_n(&g_preresume_hits, __ATOMIC_RELAXED);
+            if (hits != last_hits)
+            {
+                last_hits = hits;
+                wieen_log("wieen: heartbeat hits=%lu pending=%d exec=%d "
+                          "in=%d caps=%#x wantexp=%d\n",
+                          hits,
+                          __atomic_load_n(&g_pending_ready, __ATOMIC_RELAXED),
+                          __atomic_load_n(&g_exec_active, __ATOMIC_ACQUIRE),
+                          g_in_preresume, g_want_caps, g_want_experience);
+            }
+        }
 
         /* a script of ours may be in flight: it must not be disturbed */
         if (__atomic_load_n(&g_exec_active, __ATOMIC_ACQUIRE) ||

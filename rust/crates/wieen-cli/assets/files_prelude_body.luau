@@ -1106,52 +1106,140 @@ do
     if type(env) == "table" then env.__WIEEN_RISK = __WIEEN_RISK end
 end
 
--- PHASE C1: a real `debug.getinfo` built on the client's own `debug.info`
--- (the only reflection primitive the client exposes: s/l/n/a).  Everything
--- here stays inert unless __WIEEN_RISK is true.  The engine-internal half
--- of C1 (getlocal/getupvalue/getstack/getproto/getconstant(s)) cannot be
--- faked in pure Lua and needs the C agent; it is NOT provided here.
+-- PHASE C1: the debug library over the client's own state.
+--
+-- The engine half lives in the C agent.  A value Lua cannot inspect is
+-- handed to it as a real object - coroutine.yield(obj, a, b, c, "\1d:<op>")
+-- - and the agent reads TValues and Proto tables in place.  Everything is
+-- inert unless getgenv().__WIEEN_RISK is true, because touching the engine
+-- widens the detection surface.
 do
     local g = (type(getgenv) == "function" and getgenv()) or _G
-    local risk = type(g) == "table" and g.__WIEEN_RISK or false
-    if risk then
-      pcall(function()
-        local real = debug  -- the chunk-env table the script actually sees (has .info)
-        local info = type(real) == "table" and real.info or nil
-        if type(info) == "function" then
-            local function opt(f, o)
-                local ok, v = pcall(info, f, o)
-                if ok then return v end
-                return nil
-            end
-            real.getinfo = real.getinfo or function(f)
-                local isc = (type(iscclosure) == "function" and iscclosure(f)) or false
-                local src, line, name, ar =
-                    opt(f, "s"), opt(f, "l"), opt(f, "n"), opt(f, "a")
-                return {
-                    what = isc and "C" or "Lua",
-                    source = src, short_src = src,
-                    currentline = line or -1,
-                    linedefined = line or -1,
-                    lastlinedefined = line or -1,
-                    nparams = ar or 0, nups = 0, isvararg = true,
-                    func = f, name = name, namewhat = "",
-                }
-            end
-            -- names only; behaviour still needs the C agent (documented).
-            local function empty() return nil end
-            real.getlocal = real.getlocal or empty
-            real.getupvalue = real.getupvalue or empty
-            real.getupvalues = real.getupvalues or function() return {} end
-            real.getproto = real.getproto or empty
-            real.getprotos = real.getprotos or function() return {} end
-            real.getstack = real.getstack or function() return {} end
-            real.getconstant = real.getconstant or empty
-            real.getconstants = real.getconstants or function() return {} end
-            real.setupvalue = real.setupvalue or empty
-            real.setstack = real.setstack or empty
-            real.setconstant = real.setconstant or empty
-        end
-      end)
+    local real = debug
+    local function on()
+        return type(g) == "table" and g.__WIEEN_RISK == true
     end
+    local function raw(op, obj, a, b, c)
+        return coroutine.yield(obj, a, b, c, "\1d:" .. op)
+    end
+    -- the closure layout of the client (inline uprefs or UpVal*) is told
+    -- apart once, on a closure that closes over a known number
+    local probe = (function()
+        local x = 123456789
+        return function() return x end
+    end)()
+    local calibrated = false
+    local function ensure()
+        if not calibrated then
+            calibrated = true
+            local ok = pcall(function()
+                return coroutine.yield(probe, nil, nil, 123.5, "\1d:cal")
+            end)
+            return ok
+        end
+        return true
+    end
+    local function ready()
+        if not on() then return false end
+        ensure()
+        return true
+    end
+    local function num(v)
+        if type(v) == "number" then return v end
+        return 0
+    end
+    local function fninfo(f)
+        local nups, nparams, isvar = 0, 0, 0
+        if type(f) == "function" then
+            ensure()
+            local a, b, c = raw("gi", f, nil, nil, nil)
+            nups, nparams, isvar = num(a), num(b), num(c)
+        end
+        return {
+            source = "=wieen", short_src = "wieen", func = f,
+            what = "Lua", currentline = 0, linedefined = 0,
+            lastlinedefined = 0, name = "", namewhat = "",
+            nups = nups, nparams = nparams, numparams = nparams,
+            is_vararg = isvar,
+        }
+    end
+    local d = setmetatable({}, {__index = type(real) == "table" and real or nil})
+    function d.getinfo(f)
+        if not ready() then
+            if type(real) == "table" and type(real.info) == "function" then
+                local ok, v = pcall(real.info, f, "sln")
+                if ok and type(v) == "table" then return v end
+            end
+            return nil
+        end
+        return fninfo(f)
+    end
+    function d.getupvalue(f, i)
+        if not ready() then return nil end
+        return raw("gu", f, i, nil, nil)
+    end
+    function d.getupvalues(f)
+        local out = {}
+        if not ready() then return out end
+        local c = num(raw("guc", f, nil, nil, nil))
+        for i = 1, c do out[i] = raw("gu", f, i, nil, nil) end
+        return out
+    end
+    function d.setupvalue(f, i, v)
+        if not ready() then return end
+        raw("su", f, i, nil, v)
+    end
+    function d.getconstant(f, i)
+        if not ready() then return nil end
+        return raw("gc", f, i, nil, nil)
+    end
+    function d.getconstants(f)
+        local out = {}
+        if not ready() then return out end
+        local c = num(raw("gcc", f, nil, nil, nil))
+        for i = 1, c do out[i] = raw("gc", f, i, nil, nil) end
+        return out
+    end
+    function d.setconstant(f, i, v)
+        if not ready() then return end
+        raw("sc", f, i, nil, v)
+    end
+    function d.getstack(level, idx)
+        if not ready() then return idx ~= nil and nil or {} end
+        if idx ~= nil then
+            return raw("gs", nil, level, idx, nil)
+        end
+        local c = num(raw("gs", nil, level, 0, nil))
+        local out = {}
+        for i = 1, c do out[i] = raw("gs", nil, level, i, nil) end
+        return out
+    end
+    function d.setstack(level, idx, v)
+        if not ready() then return end
+        raw("ss", nil, level, idx, v)
+    end
+    function d.getproto(f, i, recursive)
+        if not ready() then return nil end
+        local pr = raw("gp", f, i, nil, function() end)
+        if recursive then return {pr} end
+        return pr
+    end
+    function d.getprotos(f)
+        local out = {}
+        if not ready() then return out end
+        local c = num(raw("gpc", f, nil, nil, nil))
+        for i = 1, c do out[i] = raw("gp", f, i, nil, function() end) end
+        return out
+    end
+    rawset(_G, "debug", d)
+    pcall(function() getfenv(1).debug = d end)
+    if type(g) == "table" then g.debug = d end
+    rawset(_G, "getupvalue", d.getupvalue)
+    rawset(_G, "getupvalues", d.getupvalues)
+    rawset(_G, "setupvalue", d.setupvalue)
+    rawset(_G, "getconstants", d.getconstants)
+    rawset(_G, "getproto", d.getproto)
+    rawset(_G, "getprotos", d.getprotos)
+    rawset(_G, "getstack", d.getstack)
+    rawset(_G, "setstack", d.setstack)
 end

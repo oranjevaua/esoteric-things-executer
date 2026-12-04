@@ -38,12 +38,16 @@ WANTED = {
     "_Z10lua_settopP9lua_Statei": "LUA_SETTOP",
     "_Z13lua_tolstringP9lua_StateiPm": "LUA_TOLSTRING",
     "_Z8lua_typeP9lua_Statei": "LUA_TYPE",
+    "_Z11lua_getinfoP9lua_StateiPKcP9lua_Debug": "LUA_GETINFO",
+    "_Z12lua_getlocalP9lua_Stateii": "LUA_GETLOCAL",
+    "_Z14lua_getupvalueP9lua_Stateii": "LUA_GETUPVALUE",
     "_ZL12luau_executeILb0EEvP9lua_State": "LUA_INTERPRETER",
 }
 
 OBJECTS = [
     ("lapi.cpp.o", ("LUA_PCALL", "LUA_GETFIELD", "LUA_GETTOP", "LUA_SETTOP",
-                    "LUA_TOLSTRING", "LUA_TYPE")),
+                    "LUA_TOLSTRING", "LUA_TYPE", "LUA_GETUPVALUE")),
+    ("ldebug.cpp.o", ("LUA_GETINFO", "LUA_GETLOCAL")),
     ("lvmload.cpp.o", ("LUA_LOAD",)),
     ("lcode.cpp.o", ("LUA_COMPILE",)),
     ("lvmexecute.cpp.o", ("LUA_INTERPRETER",)),

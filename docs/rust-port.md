@@ -222,8 +222,17 @@ cd rust && cargo build --offline
 только за флагом, выключенным по умолчанию.
 
 Этапы C (каждый — отдельно, за флагом, с in-game проверкой + signal11=0):
-- **C1 `debug.*`**: `lua_getinfo`/`lua_getlocal`/`lua_getupvalue`/`lua_getstack`/
-  `lua_getproto` через agent (`luau_symbols.h`).
+- **C1 `debug.*`** — сделано (за `__WIEEN_RISK`). Клиентские `lua_getinfo`/
+  `lua_getupvalue` не вызываются: символы в `libroblox.so` срезаны, а
+  выравнивание по eh_frame нестабильно (в .so несколько копий VM и форк
+  Roblox). Вместо этого агент читает TValue/Proto по стабильным смещениям
+  после runtime-проверки указателей. Протокол: Lua-обёртка отдаёт настоящий
+  объект `coroutine.yield(obj, a, b, c, "\1d:<op>")`, агент разбирает слоты
+  над маркером (`top-32/-48/-64/-80`) и кладёт ответ в слот `obj`, выставляя
+  `nargs`. Покрыто: `getinfo`, `getupvalue(s)`, `setupvalue`, `getconstant(s)`,
+  `setconstant`, `getstack`, `setstack`, `getproto(s)`. Формат upvalue
+  (inline `uprefs` vs `UpVal*`) калибруется на месте (`g_upval_layout`), иначе
+  доступ не делается.
 - **C2 `getgc`/`getreg`/`getrenv`**: обход global_State GC-объектов и registry.
 - **C3 `getrawmetatable`/`setrawmetatable`/`setreadonly`**: чтение `Table->metatable`
   напрямую (в обход `__metatable`), снятие/установка readonly-флага.

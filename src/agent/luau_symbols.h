@@ -13,7 +13,10 @@ struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -22,22 +25,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_0 = {
-    0x1ED8D08UL, /* LUA_COMPILE */
-    0x1AC49AAUL, /* LUA_GETFIELD */
-    0x1AB52A4UL, /* LUA_GETTOP */
-    0x1DB1C5FUL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x1AC9161UL, /* LUA_PCALL */
-    0x1AB52B0UL, /* LUA_SETTOP */
-    0x1ABC1C2UL, /* LUA_TOLSTRING */
-    0x1AB7B0AUL, /* LUA_TYPE */
+    0x1BF89DCUL, /* LUA_COMPILE */
+    0x1AF88CEUL, /* LUA_GETFIELD */
+    0x1BB1064UL, /* LUA_GETINFO */
+    0x1BA6F58UL, /* LUA_GETLOCAL */
+    0x1AEDA8AUL, /* LUA_GETTOP */
+    0x1AFAD6CUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x1E3406AUL, /* LUA_LOAD */
+    0x1AF90B0UL, /* LUA_PCALL */
+    0x1AF7A62UL, /* LUA_SETTOP */
+    0x1AEF9AFUL, /* LUA_TOLSTRING */
+    0x1AEDD4EUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -46,22 +55,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_1 = {
-    0x1EF962CUL, /* LUA_COMPILE */
-    0x1B2642DUL, /* LUA_GETFIELD */
-    0x1AC0006UL, /* LUA_GETTOP */
-    0x1DB1C5FUL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x1B6A1D2UL, /* LUA_PCALL */
-    0x1AC0A26UL, /* LUA_SETTOP */
-    0x1ACA946UL, /* LUA_TOLSTRING */
-    0x1AC671EUL, /* LUA_TYPE */
+    0x1BF89DCUL, /* LUA_COMPILE */
+    0x1B7B9D8UL, /* LUA_GETFIELD */
+    0x1C76878UL, /* LUA_GETINFO */
+    0x1BA6F58UL, /* LUA_GETLOCAL */
+    0x1AEFF2EUL, /* LUA_GETTOP */
+    0x1BA6B5AUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x1F7B1EAUL, /* LUA_LOAD */
+    0x1B965E4UL, /* LUA_PCALL */
+    0x1B6748BUL, /* LUA_SETTOP */
+    0x1AF877CUL, /* LUA_TOLSTRING */
+    0x1AF3F96UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -70,22 +85,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_2 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x1B5B5C5UL, /* LUA_GETFIELD */
-    0x1AC0006UL, /* LUA_GETTOP */
-    0x1DB1C5FUL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x1B722FEUL, /* LUA_PCALL */
-    0x1AC0A26UL, /* LUA_SETTOP */
-    0x1AD76AEUL, /* LUA_TOLSTRING */
-    0x1AC671EUL, /* LUA_TYPE */
+    0x1BF89DCUL, /* LUA_COMPILE */
+    0x1BB28EEUL, /* LUA_GETFIELD */
+    0x1C76878UL, /* LUA_GETINFO */
+    0x1BA6F58UL, /* LUA_GETLOCAL */
+    0x1AFD1B8UL, /* LUA_GETTOP */
+    0x1C0BCE4UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x20A8768UL, /* LUA_LOAD */
+    0x1BBDB78UL, /* LUA_PCALL */
+    0x1BA8736UL, /* LUA_SETTOP */
+    0x1B059F7UL, /* LUA_TOLSTRING */
+    0x1B0111EUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -94,22 +115,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_3 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x1BB2674UL, /* LUA_GETFIELD */
-    0x1B2C813UL, /* LUA_GETTOP */
-    0x1DB1C5FUL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x1C7F4BAUL, /* LUA_PCALL */
-    0x1B2CCA9UL, /* LUA_SETTOP */
-    0x1B6A5BAUL, /* LUA_TOLSTRING */
-    0x1B36AACUL, /* LUA_TYPE */
+    0x1FB462EUL, /* LUA_COMPILE */
+    0x1C8384CUL, /* LUA_GETFIELD */
+    0x1E4D613UL, /* LUA_GETINFO */
+    0x1DB0857UL, /* LUA_GETLOCAL */
+    0x1B121F4UL, /* LUA_GETTOP */
+    0x1D7A3E6UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x21F4B9FUL, /* LUA_LOAD */
+    0x1CEB946UL, /* LUA_PCALL */
+    0x1C4F100UL, /* LUA_SETTOP */
+    0x1B4ED34UL, /* LUA_TOLSTRING */
+    0x1B33610UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -118,22 +145,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_4 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x1F16AC0UL, /* LUA_GETFIELD */
-    0x1E2A556UL, /* LUA_GETTOP */
-    0x1DB1C5FUL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x1F33F81UL, /* LUA_PCALL */
-    0x1E2AE5EUL, /* LUA_SETTOP */
-    0x1ED7FB2UL, /* LUA_TOLSTRING */
-    0x1E852B4UL, /* LUA_TYPE */
+    0x1FB462EUL, /* LUA_COMPILE */
+    0x1CC2D7AUL, /* LUA_GETFIELD */
+    0x1F10731UL, /* LUA_GETINFO */
+    0x1DB0857UL, /* LUA_GETLOCAL */
+    0x1B2A74AUL, /* LUA_GETTOP */
+    0x1D7A3E6UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x22B4816UL, /* LUA_LOAD */
+    0x1CF3D82UL, /* LUA_PCALL */
+    0x1C8528EUL, /* LUA_SETTOP */
+    0x1B9648EUL, /* LUA_TOLSTRING */
+    0x1B5C7FCUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -142,22 +175,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_5 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x1F8CF60UL, /* LUA_GETFIELD */
-    0x1E5A534UL, /* LUA_GETTOP */
-    0x227DA44UL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x1FFAB45UL, /* LUA_PCALL */
-    0x1E92AE3UL, /* LUA_SETTOP */
-    0x1EF638CUL, /* LUA_TOLSTRING */
-    0x1ED7BA4UL, /* LUA_TYPE */
+    0x2110C38UL, /* LUA_COMPILE */
+    0x1E08464UL, /* LUA_GETFIELD */
+    0x1F10731UL, /* LUA_GETINFO */
+    0x1DB0857UL, /* LUA_GETLOCAL */
+    0x1C68183UL, /* LUA_GETTOP */
+    0x1E9FD34UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x22B4816UL, /* LUA_LOAD */
+    0x1E1C046UL, /* LUA_PCALL */
+    0x1DF7DE2UL, /* LUA_SETTOP */
+    0x1CABCB2UL, /* LUA_TOLSTRING */
+    0x1C6D508UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -166,22 +205,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_6 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x1FDFACDUL, /* LUA_GETFIELD */
-    0x1F2BDC0UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x1BCD2D0UL, /* LUA_LOAD */
-    0x2012B96UL, /* LUA_PCALL */
-    0x1F2D5AEUL, /* LUA_SETTOP */
-    0x1F611B3UL, /* LUA_TOLSTRING */
-    0x1F45336UL, /* LUA_TYPE */
+    0x2110C38UL, /* LUA_COMPILE */
+    0x203A27CUL, /* LUA_GETFIELD */
+    0x1FE6F9AUL, /* LUA_GETINFO */
+    0x1FAA068UL, /* LUA_GETLOCAL */
+    0x1F0FAF6UL, /* LUA_GETTOP */
+    0x2085F0DUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x24C2F1CUL, /* LUA_LOAD */
+    0x2054186UL, /* LUA_PCALL */
+    0x202334CUL, /* LUA_SETTOP */
+    0x1FA9E02UL, /* LUA_TOLSTRING */
+    0x1F31590UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -190,22 +235,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_7 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x2056CD0UL, /* LUA_GETFIELD */
-    0x1F9105AUL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x23D4B1AUL, /* LUA_LOAD */
-    0x20B2522UL, /* LUA_PCALL */
-    0x1F910A4UL, /* LUA_SETTOP */
-    0x1FF6255UL, /* LUA_TOLSTRING */
-    0x1FA325BUL, /* LUA_TYPE */
+    0x2110C38UL, /* LUA_COMPILE */
+    0x20AF381UL, /* LUA_GETFIELD */
+    0x1FE6F9AUL, /* LUA_GETINFO */
+    0x1FAA068UL, /* LUA_GETLOCAL */
+    0x1FBA5B8UL, /* LUA_GETTOP */
+    0x2107BB5UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x24C2F1CUL, /* LUA_LOAD */
+    0x20CE87EUL, /* LUA_PCALL */
+    0x2084A36UL, /* LUA_SETTOP */
+    0x1FD59F0UL, /* LUA_TOLSTRING */
+    0x1FC0EA0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -214,22 +265,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_8 = {
-    0x205B5C2UL, /* LUA_COMPILE */
-    0x2163998UL, /* LUA_GETFIELD */
-    0x205DF46UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x23D4B1AUL, /* LUA_LOAD */
-    0x21BF5D0UL, /* LUA_PCALL */
-    0x2068924UL, /* LUA_SETTOP */
-    0x20DF890UL, /* LUA_TOLSTRING */
-    0x20A6DD6UL, /* LUA_TYPE */
+    0x2110C38UL, /* LUA_COMPILE */
+    0x21F05C4UL, /* LUA_GETFIELD */
+    0x228D660UL, /* LUA_GETINFO */
+    0x2190F7CUL, /* LUA_GETLOCAL */
+    0x2042758UL, /* LUA_GETTOP */
+    0x226A38AUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x269E209UL, /* LUA_LOAD */
+    0x2238239UL, /* LUA_PCALL */
+    0x21D19D4UL, /* LUA_SETTOP */
+    0x20B2FC8UL, /* LUA_TOLSTRING */
+    0x2086CBCUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -238,22 +295,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_9 = {
-    0x26D6400UL, /* LUA_COMPILE */
-    0x22F442EUL, /* LUA_GETFIELD */
-    0x21883D8UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x23D4B1AUL, /* LUA_LOAD */
-    0x2330B94UL, /* LUA_PCALL */
-    0x21954A8UL, /* LUA_SETTOP */
-    0x21DF594UL, /* LUA_TOLSTRING */
-    0x21AAB2EUL, /* LUA_TYPE */
+    0x2110C38UL, /* LUA_COMPILE */
+    0x22B030AUL, /* LUA_GETFIELD */
+    0x228D660UL, /* LUA_GETINFO */
+    0x2190F7CUL, /* LUA_GETLOCAL */
+    0x20AF271UL, /* LUA_GETTOP */
+    0x230A4D2UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x2754858UL, /* LUA_LOAD */
+    0x22CB1F7UL, /* LUA_PCALL */
+    0x22921B8UL, /* LUA_SETTOP */
+    0x20E47F2UL, /* LUA_TOLSTRING */
+    0x20B4B51UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -262,22 +325,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_10 = {
-    0x26D6400UL, /* LUA_COMPILE */
-    0x2404498UL, /* LUA_GETFIELD */
-    0x2323926UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x23D4B1AUL, /* LUA_LOAD */
-    0x246D070UL, /* LUA_PCALL */
-    0x2325A16UL, /* LUA_SETTOP */
-    0x238896AUL, /* LUA_TOLSTRING */
-    0x233DA24UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x236FDCCUL, /* LUA_GETFIELD */
+    0x228D660UL, /* LUA_GETINFO */
+    0x2190F7CUL, /* LUA_GETLOCAL */
+    0x218A214UL, /* LUA_GETTOP */
+    0x242BB1CUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x27CE7AEUL, /* LUA_LOAD */
+    0x23B7192UL, /* LUA_PCALL */
+    0x2353F92UL, /* LUA_SETTOP */
+    0x21C6300UL, /* LUA_TOLSTRING */
+    0x218DE92UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -286,22 +355,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_11 = {
-    0x26D6400UL, /* LUA_COMPILE */
-    0x2566C80UL, /* LUA_GETFIELD */
-    0x23FE14EUL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x23D4B1AUL, /* LUA_LOAD */
-    0x259FCE0UL, /* LUA_PCALL */
-    0x23FE3B6UL, /* LUA_SETTOP */
-    0x2452588UL, /* LUA_TOLSTRING */
-    0x24024B2UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x23DA070UL, /* LUA_GETFIELD */
+    0x24CC95EUL, /* LUA_GETINFO */
+    0x2469284UL, /* LUA_GETLOCAL */
+    0x229C63DUL, /* LUA_GETTOP */
+    0x245CF5AUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x28AAB80UL, /* LUA_LOAD */
+    0x2426994UL, /* LUA_PCALL */
+    0x2380584UL, /* LUA_SETTOP */
+    0x22C0275UL, /* LUA_TOLSTRING */
+    0x22A38E6UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -310,22 +385,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_12 = {
-    0x26D6400UL, /* LUA_COMPILE */
-    0x2566C80UL, /* LUA_GETFIELD */
-    0x246D23CUL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x259FCE0UL, /* LUA_PCALL */
-    0x246E908UL, /* LUA_SETTOP */
-    0x2510B68UL, /* LUA_TOLSTRING */
-    0x248152EUL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2547316UL, /* LUA_GETFIELD */
+    0x24CC95EUL, /* LUA_GETINFO */
+    0x2469284UL, /* LUA_GETLOCAL */
+    0x23BFD80UL, /* LUA_GETTOP */
+    0x260B0B8UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x294B880UL, /* LUA_LOAD */
+    0x2589BE6UL, /* LUA_PCALL */
+    0x2516C0DUL, /* LUA_SETTOP */
+    0x243D052UL, /* LUA_TOLSTRING */
+    0x23DA230UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -334,22 +415,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_13 = {
-    0x26D6400UL, /* LUA_COMPILE */
-    0x2627BE0UL, /* LUA_GETFIELD */
-    0x2577570UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x2699830UL, /* LUA_PCALL */
-    0x257AAA0UL, /* LUA_SETTOP */
-    0x25B39A0UL, /* LUA_TOLSTRING */
-    0x258F560UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2768972UL, /* LUA_GETFIELD */
+    0x24CC95EUL, /* LUA_GETINFO */
+    0x2469284UL, /* LUA_GETLOCAL */
+    0x24AA87EUL, /* LUA_GETTOP */
+    0x27CB690UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x294B880UL, /* LUA_LOAD */
+    0x2797DD4UL, /* LUA_PCALL */
+    0x2738D28UL, /* LUA_SETTOP */
+    0x2524864UL, /* LUA_TOLSTRING */
+    0x24CC50AUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -358,22 +445,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_14 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x27E2FA0UL, /* LUA_GETFIELD */
-    0x2642970UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x282B180UL, /* LUA_PCALL */
-    0x26440A0UL, /* LUA_SETTOP */
-    0x269E5E0UL, /* LUA_TOLSTRING */
-    0x2665670UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2854C00UL, /* LUA_GETFIELD */
+    0x24CC95EUL, /* LUA_GETINFO */
+    0x2469284UL, /* LUA_GETLOCAL */
+    0x26B3288UL, /* LUA_GETTOP */
+    0x287B8A0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x2C25D90UL, /* LUA_LOAD */
+    0x285EE00UL, /* LUA_PCALL */
+    0x2825ED0UL, /* LUA_SETTOP */
+    0x273075AUL, /* LUA_TOLSTRING */
+    0x26D5862UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -382,22 +475,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_15 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2938D20UL, /* LUA_GETFIELD */
-    0x284C6E0UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x2975930UL, /* LUA_PCALL */
-    0x284C8D0UL, /* LUA_SETTOP */
-    0x289A170UL, /* LUA_TOLSTRING */
-    0x285B970UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x293CA80UL, /* LUA_GETFIELD */
+    0x28C8960UL, /* LUA_GETINFO */
+    0x2847520UL, /* LUA_GETLOCAL */
+    0x27973C1UL, /* LUA_GETTOP */
+    0x2A59B90UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x2EB3402UL, /* LUA_LOAD */
+    0x2953270UL, /* LUA_PCALL */
+    0x2919760UL, /* LUA_SETTOP */
+    0x27EC860UL, /* LUA_TOLSTRING */
+    0x27C1286UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -406,22 +505,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_16 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2938D20UL, /* LUA_GETFIELD */
-    0x285C7C0UL, /* LUA_GETTOP */
-    0x24CF6F2UL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x29ADC70UL, /* LUA_PCALL */
-    0x28602E0UL, /* LUA_SETTOP */
-    0x289A170UL, /* LUA_TOLSTRING */
-    0x2871A90UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2A528E0UL, /* LUA_GETFIELD */
+    0x28C8960UL, /* LUA_GETINFO */
+    0x2847520UL, /* LUA_GETLOCAL */
+    0x2820DA0UL, /* LUA_GETTOP */
+    0x2AB8820UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x2EB3402UL, /* LUA_LOAD */
+    0x2A74690UL, /* LUA_PCALL */
+    0x294D1B0UL, /* LUA_SETTOP */
+    0x2866E70UL, /* LUA_TOLSTRING */
+    0x28378B0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -430,22 +535,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_17 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2AD13C1UL, /* LUA_GETFIELD */
-    0x29F9C50UL, /* LUA_GETTOP */
-    0x2E8564EUL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x2B01D32UL, /* LUA_PCALL */
-    0x29FE7A0UL, /* LUA_SETTOP */
-    0x2A45C6AUL, /* LUA_TOLSTRING */
-    0x2A09854UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2B5E690UL, /* LUA_GETFIELD */
+    0x28C8960UL, /* LUA_GETINFO */
+    0x2847520UL, /* LUA_GETLOCAL */
+    0x294E560UL, /* LUA_GETTOP */
+    0x2BEFE90UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x306A6FEUL, /* LUA_LOAD */
+    0x2B95EF0UL, /* LUA_PCALL */
+    0x2B242D0UL, /* LUA_SETTOP */
+    0x2A57590UL, /* LUA_TOLSTRING */
+    0x29518F0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -454,22 +565,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_18 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2AFD836UL, /* LUA_GETFIELD */
-    0x2A4028EUL, /* LUA_GETTOP */
-    0x2E8564EUL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x2B6E0B7UL, /* LUA_PCALL */
-    0x2A416A2UL, /* LUA_SETTOP */
-    0x2A74898UL, /* LUA_TOLSTRING */
-    0x2A4C6F6UL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2C26890UL, /* LUA_GETFIELD */
+    0x2C6F380UL, /* LUA_GETINFO */
+    0x2BE41D0UL, /* LUA_GETLOCAL */
+    0x2A7A070UL, /* LUA_GETTOP */
+    0x2CA166EUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x306A6FEUL, /* LUA_LOAD */
+    0x2C550F0UL, /* LUA_PCALL */
+    0x2C159E0UL, /* LUA_SETTOP */
+    0x2AA54D0UL, /* LUA_TOLSTRING */
+    0x2A7E4F0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -478,22 +595,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_19 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2CB14EFUL, /* LUA_GETFIELD */
-    0x2B84E64UL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x288A340UL, /* LUA_LOAD */
-    0x2CF6634UL, /* LUA_PCALL */
-    0x2B8E187UL, /* LUA_SETTOP */
-    0x2BDBFCAUL, /* LUA_TOLSTRING */
-    0x2B9D2BDUL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2D377C2UL, /* LUA_GETFIELD */
+    0x2C6F380UL, /* LUA_GETINFO */
+    0x2BE41D0UL, /* LUA_GETLOCAL */
+    0x2B427D0UL, /* LUA_GETTOP */
+    0x2D76426UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3296FEEUL, /* LUA_LOAD */
+    0x2D4BEACUL, /* LUA_PCALL */
+    0x2D0B763UL, /* LUA_SETTOP */
+    0x2B97670UL, /* LUA_TOLSTRING */
+    0x2B49750UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -502,22 +625,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_20 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2D50B78UL, /* LUA_GETFIELD */
-    0x2C65C36UL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x2A24A6AUL, /* LUA_LOAD */
-    0x2D82144UL, /* LUA_PCALL */
-    0x2C68FDEUL, /* LUA_SETTOP */
-    0x2CD9713UL, /* LUA_TOLSTRING */
-    0x2C7862BUL, /* LUA_TYPE */
+    0x286E8C0UL, /* LUA_COMPILE */
+    0x2E15B09UL, /* LUA_GETFIELD */
+    0x2C6F380UL, /* LUA_GETINFO */
+    0x2BE41D0UL, /* LUA_GETLOCAL */
+    0x2C923FAUL, /* LUA_GETTOP */
+    0x2ECBC28UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3296FEEUL, /* LUA_LOAD */
+    0x2E7D8E5UL, /* LUA_PCALL */
+    0x2DF158CUL, /* LUA_SETTOP */
+    0x2CD3F06UL, /* LUA_TOLSTRING */
+    0x2CAB861UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -526,22 +655,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_21 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x2E9BE61UL, /* LUA_GETFIELD */
-    0x2DC8BE8UL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x2A24A6AUL, /* LUA_LOAD */
-    0x2F6158EUL, /* LUA_PCALL */
-    0x2DD0290UL, /* LUA_SETTOP */
-    0x2E09B97UL, /* LUA_TOLSTRING */
-    0x2DE4F14UL, /* LUA_TYPE */
+    0x2E88590UL, /* LUA_COMPILE */
+    0x2F06F34UL, /* LUA_GETFIELD */
+    0x2C6F380UL, /* LUA_GETINFO */
+    0x2BE41D0UL, /* LUA_GETLOCAL */
+    0x2DC396EUL, /* LUA_GETTOP */
+    0x2F716C0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3296FEEUL, /* LUA_LOAD */
+    0x2F13B2BUL, /* LUA_PCALL */
+    0x2EF4B27UL, /* LUA_SETTOP */
+    0x2DF1E24UL, /* LUA_TOLSTRING */
+    0x2DCC038UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -550,22 +685,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_22 = {
-    0x2D137A2UL, /* LUA_COMPILE */
-    0x3067AF8UL, /* LUA_GETFIELD */
-    0x2E6255BUL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x3118ACAUL, /* LUA_LOAD */
-    0x30CB87EUL, /* LUA_PCALL */
-    0x2E909BAUL, /* LUA_SETTOP */
-    0x2F3CF25UL, /* LUA_TOLSTRING */
-    0x2EA279DUL, /* LUA_TYPE */
+    0x2E88590UL, /* LUA_COMPILE */
+    0x2FCC242UL, /* LUA_GETFIELD */
+    0x2C6F380UL, /* LUA_GETINFO */
+    0x2BE41D0UL, /* LUA_GETLOCAL */
+    0x2EC447FUL, /* LUA_GETTOP */
+    0x301454FUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3296FEEUL, /* LUA_LOAD */
+    0x2FE69CDUL, /* LUA_PCALL */
+    0x2FB6119UL, /* LUA_SETTOP */
+    0x2EF52E7UL, /* LUA_TOLSTRING */
+    0x2ED2A02UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -574,22 +715,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_23 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x30EE72CUL, /* LUA_GETFIELD */
-    0x303995EUL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x312290CUL, /* LUA_PCALL */
-    0x303B938UL, /* LUA_SETTOP */
-    0x30725B6UL, /* LUA_TOLSTRING */
-    0x30502ECUL, /* LUA_TYPE */
+    0x358A69AUL, /* LUA_COMPILE */
+    0x30FD1FBUL, /* LUA_GETFIELD */
+    0x318000AUL, /* LUA_GETINFO */
+    0x30B9E86UL, /* LUA_GETLOCAL */
+    0x2F6F86CUL, /* LUA_GETTOP */
+    0x31FFCB6UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x36B7F04UL, /* LUA_LOAD */
+    0x3164C58UL, /* LUA_PCALL */
+    0x30C8EADUL, /* LUA_SETTOP */
+    0x2F98E4CUL, /* LUA_TOLSTRING */
+    0x2F7AB19UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -598,22 +745,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_24 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x3147A7CUL, /* LUA_GETFIELD */
-    0x307E556UL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x31B2922UL, /* LUA_PCALL */
-    0x30834A5UL, /* LUA_SETTOP */
-    0x30E1224UL, /* LUA_TOLSTRING */
-    0x30B2E84UL, /* LUA_TYPE */
+    0x358A69AUL, /* LUA_COMPILE */
+    0x32B25CAUL, /* LUA_GETFIELD */
+    0x318000AUL, /* LUA_GETINFO */
+    0x30B9E86UL, /* LUA_GETLOCAL */
+    0x3074D2CUL, /* LUA_GETTOP */
+    0x32FBF9EUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x36B7F04UL, /* LUA_LOAD */
+    0x32BAA0FUL, /* LUA_PCALL */
+    0x3291A3CUL, /* LUA_SETTOP */
+    0x3179390UL, /* LUA_TOLSTRING */
+    0x30A3A78UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -622,22 +775,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_25 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x3255390UL, /* LUA_GETFIELD */
-    0x318AD38UL, /* LUA_GETTOP */
-    0x320596AUL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x329F72EUL, /* LUA_PCALL */
-    0x3194D99UL, /* LUA_SETTOP */
-    0x31F61CEUL, /* LUA_TOLSTRING */
-    0x31B30DAUL, /* LUA_TYPE */
+    0x358A69AUL, /* LUA_COMPILE */
+    0x3378C14UL, /* LUA_GETFIELD */
+    0x318000AUL, /* LUA_GETINFO */
+    0x30B9E86UL, /* LUA_GETLOCAL */
+    0x3250E86UL, /* LUA_GETTOP */
+    0x33FB671UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x372DF11UL, /* LUA_LOAD */
+    0x3398296UL, /* LUA_PCALL */
+    0x334CD76UL, /* LUA_SETTOP */
+    0x328D28AUL, /* LUA_TOLSTRING */
+    0x327365CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -646,22 +805,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_26 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x335E433UL, /* LUA_GETFIELD */
-    0x32C6898UL, /* LUA_GETTOP */
-    0x38DFA11UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x33D6176UL, /* LUA_PCALL */
-    0x32C71E6UL, /* LUA_SETTOP */
-    0x330CC9AUL, /* LUA_TOLSTRING */
-    0x32DD81CUL, /* LUA_TYPE */
+    0x358A69AUL, /* LUA_COMPILE */
+    0x34C0A26UL, /* LUA_GETFIELD */
+    0x318000AUL, /* LUA_GETINFO */
+    0x30B9E86UL, /* LUA_GETLOCAL */
+    0x32FEE0CUL, /* LUA_GETTOP */
+    0x34F0FB8UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x372DF11UL, /* LUA_LOAD */
+    0x34D11E2UL, /* LUA_PCALL */
+    0x34B0BA4UL, /* LUA_SETTOP */
+    0x3357626UL, /* LUA_TOLSTRING */
+    0x3317A2AUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -670,22 +835,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_27 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x34715D8UL, /* LUA_GETFIELD */
-    0x3373A0AUL, /* LUA_GETTOP */
-    0x38DFA11UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x34DD3F6UL, /* LUA_PCALL */
-    0x3386B88UL, /* LUA_SETTOP */
-    0x33EE89AUL, /* LUA_TOLSTRING */
-    0x33A6BA0UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x34FBF54UL, /* LUA_GETFIELD */
+    0x34A3D0AUL, /* LUA_GETINFO */
+    0x341D218UL, /* LUA_GETLOCAL */
+    0x336DC4CUL, /* LUA_GETTOP */
+    0x35629BAUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3A1690AUL, /* LUA_LOAD */
+    0x351E3AAUL, /* LUA_PCALL */
+    0x34D7098UL, /* LUA_SETTOP */
+    0x33D961EUL, /* LUA_TOLSTRING */
+    0x3390AF8UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -694,22 +865,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_28 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x358D6C2UL, /* LUA_GETFIELD */
-    0x3482070UL, /* LUA_GETTOP */
-    0x38DFA11UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x360E0F8UL, /* LUA_PCALL */
-    0x3484CCEUL, /* LUA_SETTOP */
-    0x34FF25DUL, /* LUA_TOLSTRING */
-    0x34B8006UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x3590F4CUL, /* LUA_GETFIELD */
+    0x34A3D0AUL, /* LUA_GETINFO */
+    0x341D218UL, /* LUA_GETLOCAL */
+    0x345997AUL, /* LUA_GETTOP */
+    0x3657D1CUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3B2BA34UL, /* LUA_LOAD */
+    0x35E20A8UL, /* LUA_PCALL */
+    0x3569DC0UL, /* LUA_SETTOP */
+    0x349E812UL, /* LUA_TOLSTRING */
+    0x34664C0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -718,22 +895,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_29 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x37173BAUL, /* LUA_GETFIELD */
-    0x3593A40UL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x3754D38UL, /* LUA_PCALL */
-    0x35A3C76UL, /* LUA_SETTOP */
-    0x3634DA6UL, /* LUA_TOLSTRING */
-    0x35CE4A8UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x372D1F9UL, /* LUA_GETFIELD */
+    0x34A3D0AUL, /* LUA_GETINFO */
+    0x341D218UL, /* LUA_GETLOCAL */
+    0x354C7C0UL, /* LUA_GETTOP */
+    0x3788CA4UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3B2BA34UL, /* LUA_LOAD */
+    0x3759F6AUL, /* LUA_PCALL */
+    0x3703B28UL, /* LUA_SETTOP */
+    0x3590DDCUL, /* LUA_TOLSTRING */
+    0x35514A8UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -742,22 +925,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_30 = {
-    0x35597E9UL, /* LUA_COMPILE */
-    0x37815BAUL, /* LUA_GETFIELD */
-    0x369B884UL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x37E845EUL, /* LUA_PCALL */
-    0x36BDC5CUL, /* LUA_SETTOP */
-    0x3705DEAUL, /* LUA_TOLSTRING */
-    0x36D44C8UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x383D8BFUL, /* LUA_GETFIELD */
+    0x36404C4UL, /* LUA_GETINFO */
+    0x359AA26UL, /* LUA_GETLOCAL */
+    0x36C4F70UL, /* LUA_GETTOP */
+    0x3913A18UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3B2BA34UL, /* LUA_LOAD */
+    0x389151EUL, /* LUA_PCALL */
+    0x37FD613UL, /* LUA_SETTOP */
+    0x36FFE48UL, /* LUA_TOLSTRING */
+    0x36CE76AUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -766,22 +955,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_31 = {
-    0x3E159D8UL, /* LUA_COMPILE */
-    0x383F3BAUL, /* LUA_GETFIELD */
-    0x374E95CUL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x386CAB6UL, /* LUA_PCALL */
-    0x375ECD6UL, /* LUA_SETTOP */
-    0x37B1090UL, /* LUA_TOLSTRING */
-    0x376E1D8UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x39A740CUL, /* LUA_GETFIELD */
+    0x36404C4UL, /* LUA_GETINFO */
+    0x359AA26UL, /* LUA_GETLOCAL */
+    0x37DAD34UL, /* LUA_GETTOP */
+    0x3A2E160UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3E5E4ACUL, /* LUA_LOAD */
+    0x39F90C9UL, /* LUA_PCALL */
+    0x39850F7UL, /* LUA_SETTOP */
+    0x386A9FEUL, /* LUA_TOLSTRING */
+    0x380AE14UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -790,22 +985,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_32 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x38B0316UL, /* LUA_GETFIELD */
-    0x3869284UL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x38C69AAUL, /* LUA_PCALL */
-    0x386C956UL, /* LUA_SETTOP */
-    0x389081AUL, /* LUA_TOLSTRING */
-    0x387B0DCUL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x3A74726UL, /* LUA_GETFIELD */
+    0x36404C4UL, /* LUA_GETINFO */
+    0x359AA26UL, /* LUA_GETLOCAL */
+    0x38C4CECUL, /* LUA_GETTOP */
+    0x3ACAC97UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3E5E4ACUL, /* LUA_LOAD */
+    0x3A7D000UL, /* LUA_PCALL */
+    0x3A53ACAUL, /* LUA_SETTOP */
+    0x391A02AUL, /* LUA_TOLSTRING */
+    0x38CE4FEUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -814,22 +1015,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_33 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x3A23B88UL, /* LUA_GETFIELD */
-    0x390A11EUL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x35D8BA2UL, /* LUA_LOAD */
-    0x3BABE81UL, /* LUA_PCALL */
-    0x390DE90UL, /* LUA_SETTOP */
-    0x39903D4UL, /* LUA_TOLSTRING */
-    0x391DA86UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x3A74726UL, /* LUA_GETFIELD */
+    0x36404C4UL, /* LUA_GETINFO */
+    0x361B64AUL, /* LUA_GETLOCAL */
+    0x394BBBCUL, /* LUA_GETTOP */
+    0x3ACAC97UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3FFB3A4UL, /* LUA_LOAD */
+    0x3A7D000UL, /* LUA_PCALL */
+    0x3A53ACAUL, /* LUA_SETTOP */
+    0x3969E7AUL, /* LUA_TOLSTRING */
+    0x395A55CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -838,22 +1045,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_34 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x3C8934AUL, /* LUA_GETFIELD */
-    0x3AF6840UL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x388335EUL, /* LUA_LOAD */
-    0x3CB1654UL, /* LUA_PCALL */
-    0x3AF6A28UL, /* LUA_SETTOP */
-    0x3BF78EEUL, /* LUA_TOLSTRING */
-    0x3B79E54UL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x3B92298UL, /* LUA_GETFIELD */
+    0x3A5F7F6UL, /* LUA_GETINFO */
+    0x3981A67UL, /* LUA_GETLOCAL */
+    0x3A469B0UL, /* LUA_GETTOP */
+    0x3BEC1A3UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3FFB3A4UL, /* LUA_LOAD */
+    0x3BB7CD6UL, /* LUA_PCALL */
+    0x3B5123DUL, /* LUA_SETTOP */
+    0x3AA811CUL, /* LUA_TOLSTRING */
+    0x3A5F660UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -862,22 +1075,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_35 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x3DC5A7CUL, /* LUA_GETFIELD */
-    0x3C8C644UL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x3EB704CUL, /* LUA_LOAD */
-    0x3E1498EUL, /* LUA_PCALL */
-    0x3C8C69EUL, /* LUA_SETTOP */
-    0x3CFA87EUL, /* LUA_TOLSTRING */
-    0x3CAB33CUL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x3D90956UL, /* LUA_GETFIELD */
+    0x3DD3C0EUL, /* LUA_GETINFO */
+    0x3BE7DEEUL, /* LUA_GETLOCAL */
+    0x3B336DCUL, /* LUA_GETTOP */
+    0x3E48A98UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3FFB3A4UL, /* LUA_LOAD */
+    0x3E2BCA8UL, /* LUA_PCALL */
+    0x3CE8756UL, /* LUA_SETTOP */
+    0x3B75670UL, /* LUA_TOLSTRING */
+    0x3B39F48UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -886,22 +1105,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_36 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x3E56DBCUL, /* LUA_GETFIELD */
-    0x3DEF30AUL, /* LUA_GETTOP */
-    0x3ACFE30UL, /* LUA_INTERPRETER */
-    0x3EB704CUL, /* LUA_LOAD */
-    0x3E8C386UL, /* LUA_PCALL */
-    0x3DF2774UL, /* LUA_SETTOP */
-    0x3E14404UL, /* LUA_TOLSTRING */
-    0x3DFDE0EUL, /* LUA_TYPE */
+    0x38B2BA6UL, /* LUA_COMPILE */
+    0x3EBF933UL, /* LUA_GETFIELD */
+    0x3DD3C0EUL, /* LUA_GETINFO */
+    0x3BE7DEEUL, /* LUA_GETLOCAL */
+    0x3C5AD3EUL, /* LUA_GETTOP */
+    0x3F1784CUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x3FFB3A4UL, /* LUA_LOAD */
+    0x3EE349EUL, /* LUA_PCALL */
+    0x3E87CE0UL, /* LUA_SETTOP */
+    0x3CE8100UL, /* LUA_TOLSTRING */
+    0x3C9CB02UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -910,22 +1135,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_37 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x3F390B8UL, /* LUA_GETFIELD */
-    0x3E7E494UL, /* LUA_GETTOP */
-    0x43D419BUL, /* LUA_INTERPRETER */
-    0x3EB704CUL, /* LUA_LOAD */
-    0x4024AE2UL, /* LUA_PCALL */
-    0x3E84C15UL, /* LUA_SETTOP */
-    0x3ED14E6UL, /* LUA_TOLSTRING */
-    0x3E92150UL, /* LUA_TYPE */
+    0x3FFACB0UL, /* LUA_COMPILE */
+    0x402570AUL, /* LUA_GETFIELD */
+    0x3DD3C0EUL, /* LUA_GETINFO */
+    0x3BE7DEEUL, /* LUA_GETLOCAL */
+    0x3EB6220UL, /* LUA_GETTOP */
+    0x404D730UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x447CB1CUL, /* LUA_LOAD */
+    0x4030064UL, /* LUA_PCALL */
+    0x4010EF8UL, /* LUA_SETTOP */
+    0x3EDA4ACUL, /* LUA_TOLSTRING */
+    0x3EBCF34UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -934,22 +1165,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_38 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x40F6580UL, /* LUA_GETFIELD */
-    0x3FB8DFEUL, /* LUA_GETTOP */
-    0x43D419BUL, /* LUA_INTERPRETER */
-    0x3EB704CUL, /* LUA_LOAD */
-    0x4175EDCUL, /* LUA_PCALL */
-    0x3FD4320UL, /* LUA_SETTOP */
-    0x4061578UL, /* LUA_TOLSTRING */
-    0x3FE5DACUL, /* LUA_TYPE */
+    0x3FFACB0UL, /* LUA_COMPILE */
+    0x40E379EUL, /* LUA_GETFIELD */
+    0x428A99DUL, /* LUA_GETINFO */
+    0x40198F2UL, /* LUA_GETLOCAL */
+    0x3F86420UL, /* LUA_GETTOP */
+    0x410937AUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x44C8444UL, /* LUA_LOAD */
+    0x40EECF6UL, /* LUA_PCALL */
+    0x40D387EUL, /* LUA_SETTOP */
+    0x401CA76UL, /* LUA_TOLSTRING */
+    0x3F8E4A9UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -958,22 +1195,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_39 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x4171FEDUL, /* LUA_GETFIELD */
-    0x40AA386UL, /* LUA_GETTOP */
-    0x43D419BUL, /* LUA_INTERPRETER */
-    0x3EB704CUL, /* LUA_LOAD */
-    0x41C2A02UL, /* LUA_PCALL */
-    0x40AE16EUL, /* LUA_SETTOP */
-    0x411041EUL, /* LUA_TOLSTRING */
-    0x40D931EUL, /* LUA_TYPE */
+    0x4593154UL, /* LUA_COMPILE */
+    0x414EB88UL, /* LUA_GETFIELD */
+    0x428A99DUL, /* LUA_GETINFO */
+    0x41D9D2CUL, /* LUA_GETLOCAL */
+    0x4046658UL, /* LUA_GETTOP */
+    0x41CC7F0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x44C8444UL, /* LUA_LOAD */
+    0x417BF06UL, /* LUA_PCALL */
+    0x412A7C2UL, /* LUA_SETTOP */
+    0x4076AB4UL, /* LUA_TOLSTRING */
+    0x405322CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -982,22 +1225,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_40 = {
-    0x3E3E050UL, /* LUA_COMPILE */
-    0x4246CBAUL, /* LUA_GETFIELD */
-    0x413825EUL, /* LUA_GETTOP */
-    0x43D419BUL, /* LUA_INTERPRETER */
-    0x3EB704CUL, /* LUA_LOAD */
-    0x4289CEEUL, /* LUA_PCALL */
-    0x4138516UL, /* LUA_SETTOP */
-    0x41BEB7EUL, /* LUA_TOLSTRING */
-    0x417581CUL, /* LUA_TYPE */
+    0x4593154UL, /* LUA_COMPILE */
+    0x41BE44DUL, /* LUA_GETFIELD */
+    0x428A99DUL, /* LUA_GETINFO */
+    0x41D9D2CUL, /* LUA_GETLOCAL */
+    0x4065016UL, /* LUA_GETTOP */
+    0x429C938UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x44C8444UL, /* LUA_LOAD */
+    0x41D87A2UL, /* LUA_PCALL */
+    0x417B1E8UL, /* LUA_SETTOP */
+    0x40A3E46UL, /* LUA_TOLSTRING */
+    0x40707DAUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1006,22 +1255,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_41 = {
-    0x48E148EUL, /* LUA_COMPILE */
-    0x43760B0UL, /* LUA_GETFIELD */
-    0x42628C4UL, /* LUA_GETTOP */
-    0x490B11AUL, /* LUA_INTERPRETER */
-    0x4428C8AUL, /* LUA_LOAD */
-    0x4428C8AUL, /* LUA_PCALL */
-    0x426418CUL, /* LUA_SETTOP */
-    0x42BCE58UL, /* LUA_TOLSTRING */
-    0x428C6F4UL, /* LUA_TYPE */
+    0x475CB61UL, /* LUA_COMPILE */
+    0x439F4F2UL, /* LUA_GETFIELD */
+    0x437AB32UL, /* LUA_GETINFO */
+    0x43046A4UL, /* LUA_GETLOCAL */
+    0x412615CUL, /* LUA_GETTOP */
+    0x43EA2D8UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x478D33CUL, /* LUA_LOAD */
+    0x43BC754UL, /* LUA_PCALL */
+    0x4378F52UL, /* LUA_SETTOP */
+    0x41A0780UL, /* LUA_TOLSTRING */
+    0x4150212UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1030,22 +1285,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_42 = {
-    0x48E148EUL, /* LUA_COMPILE */
-    0x44BEA9AUL, /* LUA_GETFIELD */
-    0x4334B52UL, /* LUA_GETTOP */
-    0x490B11AUL, /* LUA_INTERPRETER */
-    0x4428C8AUL, /* LUA_LOAD */
-    0x4564266UL, /* LUA_PCALL */
-    0x4334E64UL, /* LUA_SETTOP */
-    0x4371AEEUL, /* LUA_TOLSTRING */
-    0x43414CEUL, /* LUA_TYPE */
+    0x475CB61UL, /* LUA_COMPILE */
+    0x4416978UL, /* LUA_GETFIELD */
+    0x437AB32UL, /* LUA_GETINFO */
+    0x43046A4UL, /* LUA_GETLOCAL */
+    0x42BECFCUL, /* LUA_GETTOP */
+    0x4482404UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x478D33CUL, /* LUA_LOAD */
+    0x444097CUL, /* LUA_PCALL */
+    0x43EF8EEUL, /* LUA_SETTOP */
+    0x42DF04EUL, /* LUA_TOLSTRING */
+    0x42C13BAUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1054,22 +1315,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_43 = {
-    0x48E148EUL, /* LUA_COMPILE */
-    0x45CDF2EUL, /* LUA_GETFIELD */
-    0x443DD7EUL, /* LUA_GETTOP */
-    0x490B11AUL, /* LUA_INTERPRETER */
-    0x4428C8AUL, /* LUA_LOAD */
-    0x461A838UL, /* LUA_PCALL */
-    0x4460294UL, /* LUA_SETTOP */
-    0x44EAD8CUL, /* LUA_TOLSTRING */
-    0x4483E08UL, /* LUA_TYPE */
+    0x475CB61UL, /* LUA_COMPILE */
+    0x44F81CFUL, /* LUA_GETFIELD */
+    0x437AB32UL, /* LUA_GETINFO */
+    0x43046A4UL, /* LUA_GETLOCAL */
+    0x43774FAUL, /* LUA_GETTOP */
+    0x453F650UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x478D33CUL, /* LUA_LOAD */
+    0x450A124UL, /* LUA_PCALL */
+    0x44DA224UL, /* LUA_SETTOP */
+    0x43E5BDEUL, /* LUA_TOLSTRING */
+    0x437D53AUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1078,22 +1345,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_44 = {
-    0x4B83F8AUL, /* LUA_COMPILE */
-    0x46ACA44UL, /* LUA_GETFIELD */
-    0x459A1C0UL, /* LUA_GETTOP */
-    0x490B11AUL, /* LUA_INTERPRETER */
-    0x4428C8AUL, /* LUA_LOAD */
-    0x47279B2UL, /* LUA_PCALL */
-    0x459D908UL, /* LUA_SETTOP */
-    0x463DC12UL, /* LUA_TOLSTRING */
-    0x45DCEB2UL, /* LUA_TYPE */
+    0x475CB61UL, /* LUA_COMPILE */
+    0x467B7CEUL, /* LUA_GETFIELD */
+    0x477362AUL, /* LUA_GETINFO */
+    0x4676A74UL, /* LUA_GETLOCAL */
+    0x4494486UL, /* LUA_GETTOP */
+    0x471EE12UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x4AE792EUL, /* LUA_LOAD */
+    0x46C23C8UL, /* LUA_PCALL */
+    0x4621561UL, /* LUA_SETTOP */
+    0x44BA7F2UL, /* LUA_TOLSTRING */
+    0x449C9F2UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1102,22 +1375,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_45 = {
-    0x4B83F8AUL, /* LUA_COMPILE */
-    0x46E0011UL, /* LUA_GETFIELD */
-    0x46319BEUL, /* LUA_GETTOP */
-    0x490B11AUL, /* LUA_INTERPRETER */
-    0x4428C8AUL, /* LUA_LOAD */
-    0x47279B2UL, /* LUA_PCALL */
-    0x46319CAUL, /* LUA_SETTOP */
-    0x468D085UL, /* LUA_TOLSTRING */
-    0x463DE8CUL, /* LUA_TYPE */
+    0x475CB61UL, /* LUA_COMPILE */
+    0x47F278CUL, /* LUA_GETFIELD */
+    0x477362AUL, /* LUA_GETINFO */
+    0x4676A74UL, /* LUA_GETLOCAL */
+    0x461BECCUL, /* LUA_GETTOP */
+    0x484164CUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x4AE792EUL, /* LUA_LOAD */
+    0x4805D9EUL, /* LUA_PCALL */
+    0x47CDE94UL, /* LUA_SETTOP */
+    0x46B6F54UL, /* LUA_TOLSTRING */
+    0x464ADB2UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1126,22 +1405,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_46 = {
-    0x4B83F8AUL, /* LUA_COMPILE */
-    0x4828F06UL, /* LUA_GETFIELD */
-    0x4775582UL, /* LUA_GETTOP */
-    0x490B11AUL, /* LUA_INTERPRETER */
-    0x4428C8AUL, /* LUA_LOAD */
-    0x489BC40UL, /* LUA_PCALL */
-    0x47759FEUL, /* LUA_SETTOP */
-    0x47B7A94UL, /* LUA_TOLSTRING */
-    0x4781500UL, /* LUA_TYPE */
+    0x4B9E244UL, /* LUA_COMPILE */
+    0x48625F9UL, /* LUA_GETFIELD */
+    0x477362AUL, /* LUA_GETINFO */
+    0x4676A74UL, /* LUA_GETLOCAL */
+    0x46A308AUL, /* LUA_GETTOP */
+    0x4906A42UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x4D69952UL, /* LUA_LOAD */
+    0x487370FUL, /* LUA_PCALL */
+    0x4830A98UL, /* LUA_SETTOP */
+    0x46E36ECUL, /* LUA_TOLSTRING */
+    0x46C0190UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1150,22 +1435,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_47 = {
-    0x4B83F8AUL, /* LUA_COMPILE */
-    0x49483DEUL, /* LUA_GETFIELD */
-    0x4841492UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x49A3D9EUL, /* LUA_PCALL */
-    0x48439CEUL, /* LUA_SETTOP */
-    0x4895DB1UL, /* LUA_TOLSTRING */
-    0x4850416UL, /* LUA_TYPE */
+    0x4B9E244UL, /* LUA_COMPILE */
+    0x48F1344UL, /* LUA_GETFIELD */
+    0x477362AUL, /* LUA_GETINFO */
+    0x4676A74UL, /* LUA_GETLOCAL */
+    0x47A45EEUL, /* LUA_GETTOP */
+    0x494B6E2UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x4D69952UL, /* LUA_LOAD */
+    0x49007B0UL, /* LUA_PCALL */
+    0x48BBC0AUL, /* LUA_SETTOP */
+    0x47C9A26UL, /* LUA_TOLSTRING */
+    0x47AD454UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1174,22 +1465,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_48 = {
-    0x4DE3E2EUL, /* LUA_COMPILE */
-    0x4A4B7ECUL, /* LUA_GETFIELD */
-    0x4944264UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x4A96F7BUL, /* LUA_PCALL */
-    0x4966020UL, /* LUA_SETTOP */
-    0x499AD54UL, /* LUA_TOLSTRING */
-    0x497801EUL, /* LUA_TYPE */
+    0x4B9E244UL, /* LUA_COMPILE */
+    0x49E941AUL, /* LUA_GETFIELD */
+    0x477362AUL, /* LUA_GETINFO */
+    0x46C4772UL, /* LUA_GETLOCAL */
+    0x488C5E6UL, /* LUA_GETTOP */
+    0x4A3383EUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x4D69952UL, /* LUA_LOAD */
+    0x4A011C6UL, /* LUA_PCALL */
+    0x49B4914UL, /* LUA_SETTOP */
+    0x48E1AD4UL, /* LUA_TOLSTRING */
+    0x48952AAUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1198,22 +1495,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_49 = {
-    0x4DE3E2EUL, /* LUA_COMPILE */
-    0x4B78AF6UL, /* LUA_GETFIELD */
-    0x4A7995AUL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x4BD703CUL, /* LUA_PCALL */
-    0x4A7E4C8UL, /* LUA_SETTOP */
-    0x4AFAFE6UL, /* LUA_TOLSTRING */
-    0x4A9ECEEUL, /* LUA_TYPE */
+    0x4B9E244UL, /* LUA_COMPILE */
+    0x4B07294UL, /* LUA_GETFIELD */
+    0x49CAF8CUL, /* LUA_GETINFO */
+    0x498CA3EUL, /* LUA_GETLOCAL */
+    0x492EA20UL, /* LUA_GETTOP */
+    0x4BAA9D0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x4D69952UL, /* LUA_LOAD */
+    0x4B19F1AUL, /* LUA_PCALL */
+    0x4A75884UL, /* LUA_SETTOP */
+    0x496BDD4UL, /* LUA_TOLSTRING */
+    0x493876EUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1222,22 +1525,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_50 = {
-    0x4DE3E2EUL, /* LUA_COMPILE */
-    0x4D0DFE8UL, /* LUA_GETFIELD */
-    0x4BA8476UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x4D4A88DUL, /* LUA_PCALL */
-    0x4BABBBAUL, /* LUA_SETTOP */
-    0x4C20A4EUL, /* LUA_TOLSTRING */
-    0x4BDBF6EUL, /* LUA_TYPE */
+    0x4B9E244UL, /* LUA_COMPILE */
+    0x4C5128AUL, /* LUA_GETFIELD */
+    0x49CAF8CUL, /* LUA_GETINFO */
+    0x498CA3EUL, /* LUA_GETLOCAL */
+    0x4ABE598UL, /* LUA_GETTOP */
+    0x4CF3153UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x506B2CCUL, /* LUA_LOAD */
+    0x4C8995AUL, /* LUA_PCALL */
+    0x4C0EE8EUL, /* LUA_SETTOP */
+    0x4B339EEUL, /* LUA_TOLSTRING */
+    0x4AFA662UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1246,22 +1555,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_51 = {
-    0x4DE3E2EUL, /* LUA_COMPILE */
-    0x4D0DFE8UL, /* LUA_GETFIELD */
-    0x4C2B512UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x4D4A88DUL, /* LUA_PCALL */
-    0x4C2E326UL, /* LUA_SETTOP */
-    0x4C63862UL, /* LUA_TOLSTRING */
-    0x4C426DAUL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x4D33738UL, /* LUA_GETFIELD */
+    0x49CAF8CUL, /* LUA_GETINFO */
+    0x498CA3EUL, /* LUA_GETLOCAL */
+    0x4BADC52UL, /* LUA_GETTOP */
+    0x4DCBDC4UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x506B2CCUL, /* LUA_LOAD */
+    0x4D762EAUL, /* LUA_PCALL */
+    0x4CF8A22UL, /* LUA_SETTOP */
+    0x4BEED8CUL, /* LUA_TOLSTRING */
+    0x4BBEB36UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1270,22 +1585,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_52 = {
-    0x4DE3E2EUL, /* LUA_COMPILE */
-    0x4E31C6EUL, /* LUA_GETFIELD */
-    0x4D7D18EUL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x4E75B78UL, /* LUA_PCALL */
-    0x4D7DD2EUL, /* LUA_SETTOP */
-    0x4DE6E9AUL, /* LUA_TOLSTRING */
-    0x4DA3E5EUL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x4E177C4UL, /* LUA_GETFIELD */
+    0x4BA9F54UL, /* LUA_GETINFO */
+    0x4ACFCD4UL, /* LUA_GETLOCAL */
+    0x4CC67D0UL, /* LUA_GETTOP */
+    0x4EBFF1AUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x506B2CCUL, /* LUA_LOAD */
+    0x4E2EE2CUL, /* LUA_PCALL */
+    0x4DFDB12UL, /* LUA_SETTOP */
+    0x4D13C0EUL, /* LUA_TOLSTRING */
+    0x4CD040CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1294,22 +1615,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_53 = {
-    0x4DE3E2EUL, /* LUA_COMPILE */
-    0x4F5D590UL, /* LUA_GETFIELD */
-    0x4E84F4CUL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x4FF51E2UL, /* LUA_PCALL */
-    0x4E87D06UL, /* LUA_SETTOP */
-    0x4ED2A26UL, /* LUA_TOLSTRING */
-    0x4E90870UL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x4F2505CUL, /* LUA_GETFIELD */
+    0x4EE8ED0UL, /* LUA_GETINFO */
+    0x4D843ACUL, /* LUA_GETLOCAL */
+    0x4D800FCUL, /* LUA_GETTOP */
+    0x4F8FDEEUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x532E39AUL, /* LUA_LOAD */
+    0x4F54F0CUL, /* LUA_PCALL */
+    0x4F16B98UL, /* LUA_SETTOP */
+    0x4D948FEUL, /* LUA_TOLSTRING */
+    0x4D81394UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1318,22 +1645,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_54 = {
-    0x56746E0UL, /* LUA_COMPILE */
-    0x50A9DAAUL, /* LUA_GETFIELD */
-    0x4FF5FA2UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x510C65EUL, /* LUA_PCALL */
-    0x4FF81BEUL, /* LUA_SETTOP */
-    0x5041B2FUL, /* LUA_TOLSTRING */
-    0x4FFAB06UL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x4FB268EUL, /* LUA_GETFIELD */
+    0x4EE8ED0UL, /* LUA_GETINFO */
+    0x4D843ACUL, /* LUA_GETLOCAL */
+    0x4E80E96UL, /* LUA_GETTOP */
+    0x502D7E0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5542412UL, /* LUA_LOAD */
+    0x4FD0E10UL, /* LUA_PCALL */
+    0x4F84FECUL, /* LUA_SETTOP */
+    0x4ECF7E6UL, /* LUA_TOLSTRING */
+    0x4EA7C48UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1342,22 +1675,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_55 = {
-    0x56746E0UL, /* LUA_COMPILE */
-    0x525AEDCUL, /* LUA_GETFIELD */
-    0x5117260UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4DB5619UL, /* LUA_LOAD */
-    0x52C1D56UL, /* LUA_PCALL */
-    0x51189DEUL, /* LUA_SETTOP */
-    0x51B5F6EUL, /* LUA_TOLSTRING */
-    0x5145B94UL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x510E6AAUL, /* LUA_GETFIELD */
+    0x4EE8ED0UL, /* LUA_GETINFO */
+    0x4D843ACUL, /* LUA_GETLOCAL */
+    0x4F5AB26UL, /* LUA_GETTOP */
+    0x5169B20UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5542412UL, /* LUA_LOAD */
+    0x514A954UL, /* LUA_PCALL */
+    0x50E7F16UL, /* LUA_SETTOP */
+    0x4FA09F6UL, /* LUA_TOLSTRING */
+    0x4F7B221UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1366,22 +1705,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_56 = {
-    0x57DC866UL, /* LUA_COMPILE */
-    0x52EC04AUL, /* LUA_GETFIELD */
-    0x51E2992UL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4F29C5EUL, /* LUA_LOAD */
-    0x535742EUL, /* LUA_PCALL */
-    0x51EBC90UL, /* LUA_SETTOP */
-    0x524FFC6UL, /* LUA_TOLSTRING */
-    0x52069A4UL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x524D2FFUL, /* LUA_GETFIELD */
+    0x51B015AUL, /* LUA_GETINFO */
+    0x504010AUL, /* LUA_GETLOCAL */
+    0x503B088UL, /* LUA_GETTOP */
+    0x52C6778UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5542412UL, /* LUA_LOAD */
+    0x527BF12UL, /* LUA_PCALL */
+    0x5224746UL, /* LUA_SETTOP */
+    0x50979FAUL, /* LUA_TOLSTRING */
+    0x504391EUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1390,22 +1735,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_57 = {
-    0x590A190UL, /* LUA_COMPILE */
-    0x5397BF8UL, /* LUA_GETFIELD */
-    0x52C67CAUL, /* LUA_GETTOP */
-    0x4F00134UL, /* LUA_INTERPRETER */
-    0x4F29C5EUL, /* LUA_LOAD */
-    0x53F12FCUL, /* LUA_PCALL */
-    0x52C7E4AUL, /* LUA_SETTOP */
-    0x531414EUL, /* LUA_TOLSTRING */
-    0x52F0E5AUL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x544D074UL, /* LUA_GETFIELD */
+    0x51B015AUL, /* LUA_GETINFO */
+    0x504010AUL, /* LUA_GETLOCAL */
+    0x51DADAEUL, /* LUA_GETTOP */
+    0x54B1CF2UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5542412UL, /* LUA_LOAD */
+    0x546635EUL, /* LUA_PCALL */
+    0x542F62AUL, /* LUA_SETTOP */
+    0x527346AUL, /* LUA_TOLSTRING */
+    0x51F53A6UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1414,22 +1765,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_58 = {
-    0x590A190UL, /* LUA_COMPILE */
-    0x5498A2AUL, /* LUA_GETFIELD */
-    0x535CFBAUL, /* LUA_GETTOP */
-    0x509C2E2UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x54FC97EUL, /* LUA_PCALL */
-    0x535D150UL, /* LUA_SETTOP */
-    0x53BAD86UL, /* LUA_TOLSTRING */
-    0x5360FB2UL, /* LUA_TYPE */
+    0x4F8F10CUL, /* LUA_COMPILE */
+    0x54CAF1CUL, /* LUA_GETFIELD */
+    0x51B015AUL, /* LUA_GETINFO */
+    0x504010AUL, /* LUA_GETLOCAL */
+    0x52C64F2UL, /* LUA_GETTOP */
+    0x553BBC0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5542412UL, /* LUA_LOAD */
+    0x54D8974UL, /* LUA_PCALL */
+    0x54BB07AUL, /* LUA_SETTOP */
+    0x535F456UL, /* LUA_TOLSTRING */
+    0x52F9E0AUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1438,22 +1795,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_59 = {
-    0x5A816F6UL, /* LUA_COMPILE */
-    0x55BF738UL, /* LUA_GETFIELD */
-    0x54EB714UL, /* LUA_GETTOP */
-    0x58861E7UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x5675204UL, /* LUA_PCALL */
-    0x54EC050UL, /* LUA_SETTOP */
-    0x555BF28UL, /* LUA_TOLSTRING */
-    0x550C508UL, /* LUA_TYPE */
+    0x5478B4EUL, /* LUA_COMPILE */
+    0x561FBB4UL, /* LUA_GETFIELD */
+    0x51D0B34UL, /* LUA_GETINFO */
+    0x519782AUL, /* LUA_GETLOCAL */
+    0x5422238UL, /* LUA_GETTOP */
+    0x5668BF8UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5A0F91AUL, /* LUA_LOAD */
+    0x56328C2UL, /* LUA_PCALL */
+    0x5604922UL, /* LUA_SETTOP */
+    0x5461948UL, /* LUA_TOLSTRING */
+    0x5426832UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1462,22 +1825,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_60 = {
-    0x5A816F6UL, /* LUA_COMPILE */
-    0x56615FAUL, /* LUA_GETFIELD */
-    0x5569194UL, /* LUA_GETTOP */
-    0x5BF1383UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x56D6494UL, /* LUA_PCALL */
-    0x55746FCUL, /* LUA_SETTOP */
-    0x55D2EEEUL, /* LUA_TOLSTRING */
-    0x5583FBEUL, /* LUA_TYPE */
+    0x5478B4EUL, /* LUA_COMPILE */
+    0x566C92EUL, /* LUA_GETFIELD */
+    0x53F6730UL, /* LUA_GETINFO */
+    0x5290A44UL, /* LUA_GETLOCAL */
+    0x54B91B0UL, /* LUA_GETTOP */
+    0x56D329CUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5A0F91AUL, /* LUA_LOAD */
+    0x5691070UL, /* LUA_PCALL */
+    0x562160AUL, /* LUA_SETTOP */
+    0x54FE193UL, /* LUA_TOLSTRING */
+    0x54BF38EUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1486,22 +1855,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_61 = {
-    0x5A816F6UL, /* LUA_COMPILE */
-    0x57FD402UL, /* LUA_GETFIELD */
-    0x56D665AUL, /* LUA_GETTOP */
-    0x5BF1383UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x586BF72UL, /* LUA_PCALL */
-    0x56E057CUL, /* LUA_SETTOP */
-    0x5751F96UL, /* LUA_TOLSTRING */
-    0x56F8D88UL, /* LUA_TYPE */
+    0x5478B4EUL, /* LUA_COMPILE */
+    0x57BE940UL, /* LUA_GETFIELD */
+    0x55EE4A2UL, /* LUA_GETINFO */
+    0x555BE06UL, /* LUA_GETLOCAL */
+    0x5574360UL, /* LUA_GETTOP */
+    0x581E658UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5A0F91AUL, /* LUA_LOAD */
+    0x57D585AUL, /* LUA_PCALL */
+    0x5773592UL, /* LUA_SETTOP */
+    0x55EC74AUL, /* LUA_TOLSTRING */
+    0x5595B68UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1510,22 +1885,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_62 = {
-    0x5E06724UL, /* LUA_COMPILE */
-    0x57FD402UL, /* LUA_GETFIELD */
-    0x5747BEAUL, /* LUA_GETTOP */
-    0x5BF1383UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x586BF72UL, /* LUA_PCALL */
-    0x5749D80UL, /* LUA_SETTOP */
-    0x57966F2UL, /* LUA_TOLSTRING */
-    0x5757B04UL, /* LUA_TYPE */
+    0x5478B4EUL, /* LUA_COMPILE */
+    0x58A603EUL, /* LUA_GETFIELD */
+    0x58D29E6UL, /* LUA_GETINFO */
+    0x57701F6UL, /* LUA_GETLOCAL */
+    0x56F829CUL, /* LUA_GETTOP */
+    0x5913CBAUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5AAEF02UL, /* LUA_LOAD */
+    0x58E04D8UL, /* LUA_PCALL */
+    0x5867C56UL, /* LUA_SETTOP */
+    0x5737E74UL, /* LUA_TOLSTRING */
+    0x57025F4UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1534,22 +1915,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_63 = {
-    0x5E06724UL, /* LUA_COMPILE */
-    0x597725AUL, /* LUA_GETFIELD */
-    0x5891C32UL, /* LUA_GETTOP */
-    0x5F07208UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x59BFD0EUL, /* LUA_PCALL */
-    0x589BFBCUL, /* LUA_SETTOP */
-    0x58FEAEAUL, /* LUA_TOLSTRING */
-    0x58AFB3AUL, /* LUA_TYPE */
+    0x5478B4EUL, /* LUA_COMPILE */
+    0x59FB660UL, /* LUA_GETFIELD */
+    0x58D29E6UL, /* LUA_GETINFO */
+    0x57701F6UL, /* LUA_GETLOCAL */
+    0x57BA8C4UL, /* LUA_GETTOP */
+    0x5A3C294UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5E62C1AUL, /* LUA_LOAD */
+    0x5A0C44AUL, /* LUA_PCALL */
+    0x59D0132UL, /* LUA_SETTOP */
+    0x5817CBAUL, /* LUA_TOLSTRING */
+    0x57D64D2UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1558,22 +1945,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_64 = {
-    0x5E06724UL, /* LUA_COMPILE */
-    0x5A59344UL, /* LUA_GETFIELD */
-    0x592DE46UL, /* LUA_GETTOP */
-    0x602A776UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x5AF50C2UL, /* LUA_PCALL */
-    0x5933774UL, /* LUA_SETTOP */
-    0x59A7225UL, /* LUA_TOLSTRING */
-    0x59556F6UL, /* LUA_TYPE */
+    0x566FC24UL, /* LUA_COMPILE */
+    0x5AD7120UL, /* LUA_GETFIELD */
+    0x5A696F2UL, /* LUA_GETINFO */
+    0x57701F6UL, /* LUA_GETLOCAL */
+    0x59071B2UL, /* LUA_GETTOP */
+    0x5B105ACUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x5E62C1AUL, /* LUA_LOAD */
+    0x5AECBFAUL, /* LUA_PCALL */
+    0x5AB4508UL, /* LUA_SETTOP */
+    0x597C2B4UL, /* LUA_TOLSTRING */
+    0x593858CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1582,22 +1975,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_65 = {
-    0x615AA12UL, /* LUA_COMPILE */
-    0x5B35F19UL, /* LUA_GETFIELD */
-    0x5A2DAA6UL, /* LUA_GETTOP */
-    0x602A776UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x5B64574UL, /* LUA_PCALL */
-    0x5A2DCDEUL, /* LUA_SETTOP */
-    0x5A81B32UL, /* LUA_TOLSTRING */
-    0x5A3DD74UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x5AD7120UL, /* LUA_GETFIELD */
+    0x5C9C815UL, /* LUA_GETINFO */
+    0x5B7ED76UL, /* LUA_GETLOCAL */
+    0x5980D3AUL, /* LUA_GETTOP */
+    0x5B105ACUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6024191UL, /* LUA_LOAD */
+    0x5AECBFAUL, /* LUA_PCALL */
+    0x5AB4508UL, /* LUA_SETTOP */
+    0x59A9694UL, /* LUA_TOLSTRING */
+    0x5983E82UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1606,22 +2005,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_66 = {
-    0x615AA12UL, /* LUA_COMPILE */
-    0x5C6A652UL, /* LUA_GETFIELD */
-    0x5B64260UL, /* LUA_GETTOP */
-    0x602A776UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x5C94B04UL, /* LUA_PCALL */
-    0x5B64374UL, /* LUA_SETTOP */
-    0x5BA3104UL, /* LUA_TOLSTRING */
-    0x5B6D6AEUL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x5C1E49AUL, /* LUA_GETFIELD */
+    0x5C9C815UL, /* LUA_GETINFO */
+    0x5B7ED76UL, /* LUA_GETLOCAL */
+    0x5A74A40UL, /* LUA_GETTOP */
+    0x5C94020UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6024191UL, /* LUA_LOAD */
+    0x5C50520UL, /* LUA_PCALL */
+    0x5BED864UL, /* LUA_SETTOP */
+    0x5ACE174UL, /* LUA_TOLSTRING */
+    0x5A85768UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1630,22 +2035,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_67 = {
-    0x615AA12UL, /* LUA_COMPILE */
-    0x5DD1758UL, /* LUA_GETFIELD */
-    0x5CEA1E0UL, /* LUA_GETTOP */
-    0x602A776UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x5E27468UL, /* LUA_PCALL */
-    0x5CECF26UL, /* LUA_SETTOP */
-    0x5D4DE52UL, /* LUA_TOLSTRING */
-    0x5D041F0UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x5D2E4D4UL, /* LUA_GETFIELD */
+    0x5C9C815UL, /* LUA_GETINFO */
+    0x5B7ED76UL, /* LUA_GETLOCAL */
+    0x5B2A536UL, /* LUA_GETTOP */
+    0x5DEF6A7UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6024191UL, /* LUA_LOAD */
+    0x5D83EF3UL, /* LUA_PCALL */
+    0x5CFF3D0UL, /* LUA_SETTOP */
+    0x5B8B018UL, /* LUA_TOLSTRING */
+    0x5B3AAE4UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1654,22 +2065,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_68 = {
-    0x63E1844UL, /* LUA_COMPILE */
-    0x5DD1758UL, /* LUA_GETFIELD */
-    0x5D7249CUL, /* LUA_GETTOP */
-    0x602A776UL, /* LUA_INTERPRETER */
-    0x59EB020UL, /* LUA_LOAD */
-    0x5E27468UL, /* LUA_PCALL */
-    0x5D731EAUL, /* LUA_SETTOP */
-    0x5D86B48UL, /* LUA_TOLSTRING */
-    0x5D78DC0UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x5E140F6UL, /* LUA_GETFIELD */
+    0x5C9C815UL, /* LUA_GETINFO */
+    0x5B7ED76UL, /* LUA_GETLOCAL */
+    0x5CBAFD6UL, /* LUA_GETTOP */
+    0x5E80EE4UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6392F5EUL, /* LUA_LOAD */
+    0x5E3AFB2UL, /* LUA_PCALL */
+    0x5DEF6A7UL, /* LUA_SETTOP */
+    0x5CF7C10UL, /* LUA_TOLSTRING */
+    0x5CCC9D3UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1678,22 +2095,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_69 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x5FC7DCEUL, /* LUA_GETFIELD */
-    0x5E90506UL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x64FAEDCUL, /* LUA_LOAD */
-    0x600263EUL, /* LUA_PCALL */
-    0x5EBFA40UL, /* LUA_SETTOP */
-    0x5F4A938UL, /* LUA_TOLSTRING */
-    0x5EDE700UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x5F429F4UL, /* LUA_GETFIELD */
+    0x5C9C815UL, /* LUA_GETINFO */
+    0x5B7ED76UL, /* LUA_GETLOCAL */
+    0x5DD694CUL, /* LUA_GETTOP */
+    0x5FB6A23UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6481D14UL, /* LUA_LOAD */
+    0x5F75DE4UL, /* LUA_PCALL */
+    0x5F10A0AUL, /* LUA_SETTOP */
+    0x5E180C3UL, /* LUA_TOLSTRING */
+    0x5DEA42CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1702,22 +2125,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_70 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x6122B56UL, /* LUA_GETFIELD */
-    0x5F78B64UL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x64FAEDCUL, /* LUA_LOAD */
-    0x617B102UL, /* LUA_PCALL */
-    0x5F8D506UL, /* LUA_SETTOP */
-    0x60198EEUL, /* LUA_TOLSTRING */
-    0x5FA2B04UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x6039AFAUL, /* LUA_GETFIELD */
+    0x5E2CC27UL, /* LUA_GETINFO */
+    0x5DCDA38UL, /* LUA_GETLOCAL */
+    0x5EB3146UL, /* LUA_GETTOP */
+    0x609EBB0UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6481D14UL, /* LUA_LOAD */
+    0x6059FDEUL, /* LUA_PCALL */
+    0x5FD14D6UL, /* LUA_SETTOP */
+    0x5EDF14EUL, /* LUA_TOLSTRING */
+    0x5EC40F0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1726,22 +2155,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_71 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x61A3344UL, /* LUA_GETFIELD */
-    0x6084B6AUL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x64FAEDCUL, /* LUA_LOAD */
-    0x61CFD7EUL, /* LUA_PCALL */
-    0x6086818UL, /* LUA_SETTOP */
-    0x61128F4UL, /* LUA_TOLSTRING */
-    0x609E466UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x614205CUL, /* LUA_GETFIELD */
+    0x5EBD554UL, /* LUA_GETINFO */
+    0x5E13FB6UL, /* LUA_GETLOCAL */
+    0x5F6C032UL, /* LUA_GETTOP */
+    0x61946D2UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6481D14UL, /* LUA_LOAD */
+    0x6157A76UL, /* LUA_PCALL */
+    0x611D0E4UL, /* LUA_SETTOP */
+    0x5FBDD22UL, /* LUA_TOLSTRING */
+    0x5F73546UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1750,22 +2185,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_72 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x62D9254UL, /* LUA_GETFIELD */
-    0x6175BCEUL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x64FAEDCUL, /* LUA_LOAD */
-    0x63724C0UL, /* LUA_PCALL */
-    0x617F21AUL, /* LUA_SETTOP */
-    0x61F2C62UL, /* LUA_TOLSTRING */
-    0x6185D74UL, /* LUA_TYPE */
+    0x5EC151CUL, /* LUA_COMPILE */
+    0x62DD5FCUL, /* LUA_GETFIELD */
+    0x5EBD554UL, /* LUA_GETINFO */
+    0x5E13FB6UL, /* LUA_GETLOCAL */
+    0x60CA988UL, /* LUA_GETTOP */
+    0x632EC62UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x6481D14UL, /* LUA_LOAD */
+    0x6304D52UL, /* LUA_PCALL */
+    0x62AA81AUL, /* LUA_SETTOP */
+    0x611F53EUL, /* LUA_TOLSTRING */
+    0x60CC05AUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1774,22 +2215,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_73 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x63F7390UL, /* LUA_GETFIELD */
-    0x62ACAB2UL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x643E944UL, /* LUA_PCALL */
-    0x62BEB30UL, /* LUA_SETTOP */
-    0x6327AB4UL, /* LUA_TOLSTRING */
-    0x62D2ACEUL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x63725D0UL, /* LUA_GETFIELD */
+    0x64E8F16UL, /* LUA_GETINFO */
+    0x62A4034UL, /* LUA_GETLOCAL */
+    0x61C37BAUL, /* LUA_GETTOP */
+    0x63A8F0AUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x679C1C6UL, /* LUA_LOAD */
+    0x638087CUL, /* LUA_PCALL */
+    0x635F4C2UL, /* LUA_SETTOP */
+    0x625B4BCUL, /* LUA_TOLSTRING */
+    0x61D9AC3UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1798,22 +2245,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_74 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x64BF3C9UL, /* LUA_GETFIELD */
-    0x63C753EUL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x64FAEDCUL, /* LUA_PCALL */
-    0x63CF688UL, /* LUA_SETTOP */
-    0x645D8CAUL, /* LUA_TOLSTRING */
-    0x641AE54UL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x64B1954UL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x62A3FBCUL, /* LUA_GETTOP */
+    0x6533744UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x64D8C5AUL, /* LUA_PCALL */
+    0x6448C90UL, /* LUA_SETTOP */
+    0x631C478UL, /* LUA_TOLSTRING */
+    0x62B1936UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1822,22 +2275,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_75 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x65934CCUL, /* LUA_GETFIELD */
-    0x64A3FA2UL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x6641042UL, /* LUA_PCALL */
-    0x64A6AB8UL, /* LUA_SETTOP */
-    0x6503A20UL, /* LUA_TOLSTRING */
-    0x64B42AEUL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x65AE72EUL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x63FCA48UL, /* LUA_GETTOP */
+    0x65F4A22UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x65CB3E0UL, /* LUA_PCALL */
+    0x65A4D3FUL, /* LUA_SETTOP */
+    0x646E6E2UL, /* LUA_TOLSTRING */
+    0x643B2D0UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1846,22 +2305,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_76 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x66938E6UL, /* LUA_GETFIELD */
-    0x657D050UL, /* LUA_GETTOP */
-    0x653F8FEUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x6702594UL, /* LUA_PCALL */
-    0x657E068UL, /* LUA_SETTOP */
-    0x65E0738UL, /* LUA_TOLSTRING */
-    0x6598FBCUL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x666D656UL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x64F8B26UL, /* LUA_GETTOP */
+    0x6717C0EUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x66AAE5CUL, /* LUA_PCALL */
+    0x664E8E4UL, /* LUA_SETTOP */
+    0x6573710UL, /* LUA_TOLSTRING */
+    0x652B272UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1870,22 +2335,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_77 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x66F37BCUL, /* LUA_GETFIELD */
-    0x66515F0UL, /* LUA_GETTOP */
-    0x68A095FUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x672B290UL, /* LUA_PCALL */
-    0x6659878UL, /* LUA_SETTOP */
-    0x6695CF0UL, /* LUA_TOLSTRING */
-    0x666057EUL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x679267AUL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x659CD1EUL, /* LUA_GETTOP */
+    0x67E8308UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x67B2DE2UL, /* LUA_PCALL */
+    0x6776B24UL, /* LUA_SETTOP */
+    0x65DDCB8UL, /* LUA_TOLSTRING */
+    0x65B3784UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1894,22 +2365,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_78 = {
-    0x645AEBAUL, /* LUA_COMPILE */
-    0x67A38C0UL, /* LUA_GETFIELD */
-    0x672C108UL, /* LUA_GETTOP */
-    0x68A095FUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x67DEFCAUL, /* LUA_PCALL */
-    0x672CB5EUL, /* LUA_SETTOP */
-    0x675BC92UL, /* LUA_TOLSTRING */
-    0x673F94AUL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x67F16DCUL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x663D644UL, /* LUA_GETTOP */
+    0x685E638UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x6823F10UL, /* LUA_PCALL */
+    0x67DE13BUL, /* LUA_SETTOP */
+    0x66AF4F6UL, /* LUA_TOLSTRING */
+    0x6650B3CUL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1918,22 +2395,28 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_79 = {
-    0x66916F4UL, /* LUA_COMPILE */
-    0x68699C6UL, /* LUA_GETFIELD */
-    0x6816446UL, /* LUA_GETTOP */
-    0x68A095FUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x68806DCUL, /* LUA_PCALL */
-    0x6817438UL, /* LUA_SETTOP */
-    0x6838976UL, /* LUA_TOLSTRING */
-    0x6820AC0UL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x68D9C00UL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x67785CEUL, /* LUA_GETTOP */
+    0x69330BEUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x690D6C7UL, /* LUA_PCALL */
+    0x68B43DDUL, /* LUA_SETTOP */
+    0x67B2A62UL, /* LUA_TOLSTRING */
+    0x677B032UL, /* LUA_TYPE */
 };
 
 struct wieen_luau_copy
 {
     unsigned long lua_compile;
     unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
     unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
     unsigned long lua_interpreter;
     unsigned long lua_load;
     unsigned long lua_pcall;
@@ -1942,18 +2425,81 @@ struct wieen_luau_copy
     unsigned long lua_type;
 };
 static const struct wieen_luau_copy LUA_COPY_80 = {
-    0x66916F4UL, /* LUA_COMPILE */
-    0x6927C36UL, /* LUA_GETFIELD */
-    0x6904768UL, /* LUA_GETTOP */
-    0x68A095FUL, /* LUA_INTERPRETER */
-    0x68776D4UL, /* LUA_LOAD */
-    0x6931FC8UL, /* LUA_PCALL */
-    0x6904D1AUL, /* LUA_SETTOP */
-    0x69110D3UL, /* LUA_TOLSTRING */
-    0x6905EB6UL, /* LUA_TYPE */
+    0x64C240CUL, /* LUA_COMPILE */
+    0x69040C5UL, /* LUA_GETFIELD */
+    0x6637A40UL, /* LUA_GETINFO */
+    0x65BB20BUL, /* LUA_GETLOCAL */
+    0x680F082UL, /* LUA_GETTOP */
+    0x69330BEUL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x6915DB3UL, /* LUA_PCALL */
+    0x68E3866UL, /* LUA_SETTOP */
+    0x6820C24UL, /* LUA_TOLSTRING */
+    0x6810452UL, /* LUA_TYPE */
 };
 
-static const struct wieen_luau_copy* const WIEEN_LUAU_COPIES[] = { LUA_COPY_0, LUA_COPY_1, LUA_COPY_2, LUA_COPY_3, LUA_COPY_4, LUA_COPY_5, LUA_COPY_6, LUA_COPY_7, LUA_COPY_8, LUA_COPY_9, LUA_COPY_10, LUA_COPY_11, LUA_COPY_12, LUA_COPY_13, LUA_COPY_14, LUA_COPY_15, LUA_COPY_16, LUA_COPY_17, LUA_COPY_18, LUA_COPY_19, LUA_COPY_20, LUA_COPY_21, LUA_COPY_22, LUA_COPY_23, LUA_COPY_24, LUA_COPY_25, LUA_COPY_26, LUA_COPY_27, LUA_COPY_28, LUA_COPY_29, LUA_COPY_30, LUA_COPY_31, LUA_COPY_32, LUA_COPY_33, LUA_COPY_34, LUA_COPY_35, LUA_COPY_36, LUA_COPY_37, LUA_COPY_38, LUA_COPY_39, LUA_COPY_40, LUA_COPY_41, LUA_COPY_42, LUA_COPY_43, LUA_COPY_44, LUA_COPY_45, LUA_COPY_46, LUA_COPY_47, LUA_COPY_48, LUA_COPY_49, LUA_COPY_50, LUA_COPY_51, LUA_COPY_52, LUA_COPY_53, LUA_COPY_54, LUA_COPY_55, LUA_COPY_56, LUA_COPY_57, LUA_COPY_58, LUA_COPY_59, LUA_COPY_60, LUA_COPY_61, LUA_COPY_62, LUA_COPY_63, LUA_COPY_64, LUA_COPY_65, LUA_COPY_66, LUA_COPY_67, LUA_COPY_68, LUA_COPY_69, LUA_COPY_70, LUA_COPY_71, LUA_COPY_72, LUA_COPY_73, LUA_COPY_74, LUA_COPY_75, LUA_COPY_76, LUA_COPY_77, LUA_COPY_78, LUA_COPY_79, LUA_COPY_80 };
-#define WIEEN_LUAU_COPY_COUNT 81
+struct wieen_luau_copy
+{
+    unsigned long lua_compile;
+    unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
+    unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
+    unsigned long lua_interpreter;
+    unsigned long lua_load;
+    unsigned long lua_pcall;
+    unsigned long lua_settop;
+    unsigned long lua_tolstring;
+    unsigned long lua_type;
+};
+static const struct wieen_luau_copy LUA_COPY_81 = {
+    0x6621EB0UL, /* LUA_COMPILE */
+    0x69EB3AAUL, /* LUA_GETFIELD */
+    0x670E96EUL, /* LUA_GETINFO */
+    0x665CB82UL, /* LUA_GETLOCAL */
+    0x69422D8UL, /* LUA_GETTOP */
+    0x6A11878UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x69F5B2EUL, /* LUA_PCALL */
+    0x69D0320UL, /* LUA_SETTOP */
+    0x696BC4CUL, /* LUA_TOLSTRING */
+    0x6946623UL, /* LUA_TYPE */
+};
+
+struct wieen_luau_copy
+{
+    unsigned long lua_compile;
+    unsigned long lua_getfield;
+    unsigned long lua_getinfo;
+    unsigned long lua_getlocal;
+    unsigned long lua_gettop;
+    unsigned long lua_getupvalue;
+    unsigned long lua_interpreter;
+    unsigned long lua_load;
+    unsigned long lua_pcall;
+    unsigned long lua_settop;
+    unsigned long lua_tolstring;
+    unsigned long lua_type;
+};
+static const struct wieen_luau_copy LUA_COPY_82 = {
+    0x6621EB0UL, /* LUA_COMPILE */
+    0x6A920B4UL, /* LUA_GETFIELD */
+    0x67DDA9EUL, /* LUA_GETINFO */
+    0x67808E4UL, /* LUA_GETLOCAL */
+    0x6A11BC6UL, /* LUA_GETTOP */
+    0x6AA7196UL, /* LUA_GETUPVALUE */
+    0x0UL, /* LUA_INTERPRETER */
+    0x68D5A52UL, /* LUA_LOAD */
+    0x6A9C1E3UL, /* LUA_PCALL */
+    0x6A862D4UL, /* LUA_SETTOP */
+    0x6A334EAUL, /* LUA_TOLSTRING */
+    0x6A16788UL, /* LUA_TYPE */
+};
+
+static const struct wieen_luau_copy* const WIEEN_LUAU_COPIES[] = { LUA_COPY_0, LUA_COPY_1, LUA_COPY_2, LUA_COPY_3, LUA_COPY_4, LUA_COPY_5, LUA_COPY_6, LUA_COPY_7, LUA_COPY_8, LUA_COPY_9, LUA_COPY_10, LUA_COPY_11, LUA_COPY_12, LUA_COPY_13, LUA_COPY_14, LUA_COPY_15, LUA_COPY_16, LUA_COPY_17, LUA_COPY_18, LUA_COPY_19, LUA_COPY_20, LUA_COPY_21, LUA_COPY_22, LUA_COPY_23, LUA_COPY_24, LUA_COPY_25, LUA_COPY_26, LUA_COPY_27, LUA_COPY_28, LUA_COPY_29, LUA_COPY_30, LUA_COPY_31, LUA_COPY_32, LUA_COPY_33, LUA_COPY_34, LUA_COPY_35, LUA_COPY_36, LUA_COPY_37, LUA_COPY_38, LUA_COPY_39, LUA_COPY_40, LUA_COPY_41, LUA_COPY_42, LUA_COPY_43, LUA_COPY_44, LUA_COPY_45, LUA_COPY_46, LUA_COPY_47, LUA_COPY_48, LUA_COPY_49, LUA_COPY_50, LUA_COPY_51, LUA_COPY_52, LUA_COPY_53, LUA_COPY_54, LUA_COPY_55, LUA_COPY_56, LUA_COPY_57, LUA_COPY_58, LUA_COPY_59, LUA_COPY_60, LUA_COPY_61, LUA_COPY_62, LUA_COPY_63, LUA_COPY_64, LUA_COPY_65, LUA_COPY_66, LUA_COPY_67, LUA_COPY_68, LUA_COPY_69, LUA_COPY_70, LUA_COPY_71, LUA_COPY_72, LUA_COPY_73, LUA_COPY_74, LUA_COPY_75, LUA_COPY_76, LUA_COPY_77, LUA_COPY_78, LUA_COPY_79, LUA_COPY_80, LUA_COPY_81, LUA_COPY_82 };
+#define WIEEN_LUAU_COPY_COUNT 83
 
 #endif /* WIEEN_LUAU_SYMBOLS_H */
