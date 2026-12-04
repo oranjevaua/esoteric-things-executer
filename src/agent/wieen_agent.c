@@ -3732,6 +3732,17 @@ static void remove_preresume(void)
 {
     if (!g_installed_g)
         return;
+    /* A teleport can tear the VM down; writing the original callback back
+       into its preresume slot would be a use-after-free.  If the slot page is
+       gone (or no longer writable) just forget the state instead. */
+    if (!page_is_mapped((void*)(g_installed_g + CB_PRERESUME)))
+    {
+        wieen_log("wieen: preresume slot of %p is gone, not restoring\n",
+                  g_installed_g);
+        g_installed_g = 0;
+        g_installed_original = 0;
+        return;
+    }
     __atomic_store_n((void**)(g_installed_g + CB_PRERESUME), g_installed_original,
                      __ATOMIC_RELEASE);
     wieen_log("wieen: the callback is taken out of %p\n", g_installed_g);
