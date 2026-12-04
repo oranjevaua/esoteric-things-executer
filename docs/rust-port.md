@@ -29,6 +29,8 @@
 >   Domain`; `writefile`→`readfile` между чанками → `hi`; signal 11 = 0.
 >   BOOTSTRAP и FILES_PRELUDE_BODY берутся из ассетов байт-в-байт.
 >
+- **Фаза B — нативный `translate` по умолчанию: ГОТОВО**. `compile()` в `main.rs` использует нативный `compile_client` (wrap+luau_compile+translate+container в процессе) для чистых сниппетов; C++-тул — только для `game:HttpGet`/`HttpPost` (AST-rewrite), `keep_upstream` и >8МиБ (split). Спавн процесса на каждый exec убран: `return 6*7` -> 42 за ~60 мс round-trip, HttpGet всё так же через тул.
+
 > Остаются фазы 2b (нативный rewrite_httpget/split — сейчас эти пути идут
 > через C++-инструмент), GUI и обновление README.
 

@@ -17,7 +17,7 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use wieen_compiler::{compile_via_tool, CompileOptions};
+use wieen_compiler::{compile_client, compile_via_tool, CompileOptions};
 use wieen_proto::marker::HostRequest;
 use wieen_proto::{frame, FrameDecoder};
 
@@ -756,7 +756,20 @@ fn set_clipboard(text: &str) -> Result<bool, String> {
 
 fn compile(source: &str, prelude: &str, opts: &CompileOptions) -> Result<Vec<u8>, String> {
     let _ = fs::create_dir_all("/tmp/opencode");
-    compile_via_tool(source, prelude, opts)
+
+    // Phase B: the native path is the default.  Only the paths that need the
+    // Luau AST (rewrite_httpget / stop_returns / split_script) go through the
+    // C++ tool; everything else compiles in-process, with no process spawn.
+    let needs_ast = opts.keep_upstream
+        || source.contains("HttpGet")
+        || source.contains("HttpPost")
+        || source.len() > 8 * 1024 * 1024;
+
+    if needs_ast {
+        compile_via_tool(source, prelude, opts)
+    } else {
+        compile_client(source, prelude, opts)
+    }
 }
 
 fn ls_opts() -> CompileOptions {
