@@ -1,0 +1,10 @@
+[package]
+name = "wieen-compiler"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+description = "Rust port of the Wieen host compiler: wrap -> luau_compile (FFI) -> translate_opcodes -> v1 container"
+
+[dependencies]
+wieen-proto = { path = "../wieen-proto" }
+wieen-compiler-ffi = { path = "../wieen-compiler-ffi" }

@@ -3,6 +3,22 @@
 version = 4
 
 [[package]]
+name = "wieen-cli"
+version = "0.1.0"
+dependencies = [
+ "wieen-compiler",
+ "wieen-proto",
+]
+
+[[package]]
+name = "wieen-compiler"
+version = "0.1.0"
+dependencies = [
+ "wieen-compiler-ffi",
+ "wieen-proto",
+]
+
+[[package]]
 name = "wieen-compiler-ffi"
 version = "0.1.0"
 dependencies = [

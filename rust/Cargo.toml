@@ -1,6 +1,11 @@
 [workspace]
 resolver = "2"
-members = ["crates/wieen-proto", "crates/wieen-compiler-ffi"]
+members = [
+    "crates/wieen-proto",
+    "crates/wieen-compiler-ffi",
+    "crates/wieen-compiler",
+    "crates/wieen-cli",
+]
 
 [profile.release]
 opt-level = 2

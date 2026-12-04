@@ -1,0 +1,13 @@
+[package]
+name = "wieen-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Wieen host CLI on Rust (end-to-end PoC)"
+
+[[bin]]
+name = "wieen"
+path = "src/main.rs"
+
+[dependencies]
+wieen-proto = { path = "../wieen-proto" }
+wieen-compiler = { path = "../wieen-compiler" }
