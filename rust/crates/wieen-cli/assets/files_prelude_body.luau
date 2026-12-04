@@ -1099,9 +1099,59 @@ end
 -- follows is active unless __WIEEN_RISK is true.  The flag lives on the
 -- persistent client global _G (getgenv() now returns _G), so a script sets
 -- it once: getgenv().__WIEEN_RISK = true
-__WIEEN_RISK = __WIEEN_RISK or false
+__WIEEN_RISK = (type(getgenv) == "function" and getgenv().__WIEEN_RISK) or __WIEEN_RISK or false
 do
     rawset(_G, "__WIEEN_RISK", __WIEEN_RISK)
     local env = (type(getgenv) == "function" and getgenv()) or _G
     if type(env) == "table" then env.__WIEEN_RISK = __WIEEN_RISK end
+end
+
+-- PHASE C1: a real `debug.getinfo` built on the client's own `debug.info`
+-- (the only reflection primitive the client exposes: s/l/n/a).  Everything
+-- here stays inert unless __WIEEN_RISK is true.  The engine-internal half
+-- of C1 (getlocal/getupvalue/getstack/getproto/getconstant(s)) cannot be
+-- faked in pure Lua and needs the C agent; it is NOT provided here.
+do
+    local g = (type(getgenv) == "function" and getgenv()) or _G
+    local risk = type(g) == "table" and g.__WIEEN_RISK or false
+    if risk then
+      pcall(function()
+        local real = debug  -- the chunk-env table the script actually sees (has .info)
+        local info = type(real) == "table" and real.info or nil
+        if type(info) == "function" then
+            local function opt(f, o)
+                local ok, v = pcall(info, f, o)
+                if ok then return v end
+                return nil
+            end
+            real.getinfo = real.getinfo or function(f)
+                local isc = (type(iscclosure) == "function" and iscclosure(f)) or false
+                local src, line, name, ar =
+                    opt(f, "s"), opt(f, "l"), opt(f, "n"), opt(f, "a")
+                return {
+                    what = isc and "C" or "Lua",
+                    source = src, short_src = src,
+                    currentline = line or -1,
+                    linedefined = line or -1,
+                    lastlinedefined = line or -1,
+                    nparams = ar or 0, nups = 0, isvararg = true,
+                    func = f, name = name, namewhat = "",
+                }
+            end
+            -- names only; behaviour still needs the C agent (documented).
+            local function empty() return nil end
+            real.getlocal = real.getlocal or empty
+            real.getupvalue = real.getupvalue or empty
+            real.getupvalues = real.getupvalues or function() return {} end
+            real.getproto = real.getproto or empty
+            real.getprotos = real.getprotos or function() return {} end
+            real.getstack = real.getstack or function() return {} end
+            real.getconstant = real.getconstant or empty
+            real.getconstants = real.getconstants or function() return {} end
+            real.setupvalue = real.setupvalue or empty
+            real.setstack = real.setstack or empty
+            real.setconstant = real.setconstant or empty
+        end
+      end)
+    end
 end
