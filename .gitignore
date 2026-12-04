@@ -4,3 +4,4 @@ work/
 *.so
 !src/**/*.c
 __pycache__/
+rust/target/

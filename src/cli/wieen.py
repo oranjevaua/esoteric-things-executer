@@ -179,15 +179,36 @@ def make_asset(name: str, data: bytes) -> str:
 
 
 def set_clipboard(text: str) -> bool:
-    """Give the text to a process that keeps it for the session."""
+    """Put the text on the clipboard via the first available native tool."""
+    data = text.encode("utf-8", "surrogateescape")
+    candidates = (
+        (["wl-copy"], data),
+        (["xclip", "-selection", "clipboard"], data),
+        (["xsel", "--clipboard", "--input"], data),
+    )
+    for argv, payload in candidates:
+        tool = shutil.which(argv[0])
+        if not tool:
+            continue
+        try:
+            subprocess.run([tool, *argv[1:]], input=payload, check=True,
+                           timeout=5, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+            return True
+        except (OSError, subprocess.SubprocessError):
+            continue
+    # last resort: the bundled helper, if tkinter happens to be there
     helper = REPO / "tools" / "wieen_clip.py"
-    if not helper.exists():
-        raise FileNotFoundError(f"clipboard helper missing: {helper}")
-    subprocess.Popen([sys.executable, str(helper), text, "300"],
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     stdin=subprocess.DEVNULL, start_new_session=True,
-                     env=dict(os.environ))
-    return True
+    if helper.exists():
+        try:
+            subprocess.Popen([sys.executable, str(helper), text, "300"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             stdin=subprocess.DEVNULL, start_new_session=True,
+                             env=dict(os.environ))
+            return True
+        except OSError:
+            pass
+    raise RuntimeError("wieen: no clipboard tool (wl-copy/xclip/xsel) available")
 
 
 # the key codes of a US layout: the scripts name keys by the codes of
@@ -422,6 +443,17 @@ if next(__fs.writes) or next(__fs.del) or next(__fs.mk) or next(__fs.rm) then
 end
 local function __norm(p)
     p = tostring(p):gsub("\\", "/")
+    -- an absolute path under the workspace root (as listfiles returns it)
+    -- becomes relative, so readfile(listfiles()[i]) round-trips
+    if type(__fs.root) == "string" and #__fs.root > 0
+        and p:sub(1, #__fs.root) == __fs.root then
+        p = p:sub(#__fs.root + 1)
+    end
+    for seg in p:gmatch("[^/]+") do
+        if seg == ".." then
+            error("wieen: the path leaves the workspace: " .. tostring(p), 2)
+        end
+    end
     p = p:gsub("^/+", "")
     return (p:gsub("/+$", ""))
 end
@@ -446,7 +478,7 @@ end
 readfile = function(p)
     p = __norm(p)
     local v = __fs.files[p]
-    if v == nil then error("wieen: no such file: " .. p, 2) end
+    if v == nil then return nil, "wieen: no such file: " .. p end
     return v
 end
 isfile = function(p)
@@ -533,8 +565,9 @@ end
 -- A container for the guis of a script: the client keeps its own out of
 -- reach, so the PlayerGui is the one that is there.
 gethui = function()
-    local pl = game:GetService("Players").LocalPlayer
-    return (pl and pl:FindFirstChild("PlayerGui")) or game:GetService("Players")
+    local ps = game:GetService("Players")
+    local pl = ps and ps.LocalPlayer
+    return (pl and pl:FindFirstChild("PlayerGui")) or ps or game
 end
 
 -- task.wait of the client puts the thread into the wait list of its
@@ -836,7 +869,8 @@ local function __draw_parent()
     if __draw_gui ~= nil and __draw_gui.Parent ~= nil then
         return __draw_gui
     end
-    local player = game:GetService("Players").LocalPlayer
+    local players = game:GetService("Players")
+    local player = players and players.LocalPlayer
     local gui = player and player:FindFirstChild("PlayerGui")
     if gui == nil then return nil end
     local screen = Instance.new("ScreenGui")
@@ -1048,9 +1082,34 @@ end
 
 -- the keys and the mouse of the game are the keys and the mouse of the
 -- session: the host presses them for real, so the engine sees its own input
+local __keynames = {
+    space=0x20, enter=0x0D, tab=0x09, backspace=0x08, escape=0x1B,
+    left=0x25, up=0x26, right=0x27, down=0x28,
+    insert=0x2D, delete=0x2E, home=0x24, ["end"]=0x23,
+    pageup=0x21, pagedown=0x22,
+    leftshift=0xA0, rightshift=0xA1, shift=0x10,
+    leftcontrol=0xA2, rightcontrol=0xA3, control=0x11, ctrl=0x11,
+    leftalt=0xA4, rightalt=0xA5, alt=0x12,
+    capslock=0x14, numlock=0x90, scrolllock=0x91, printscreen=0x2C,
+    minus=0xBD, equal=0xBB, comma=0xBC, period=0xBE, slash=0xBF,
+    semicolon=0xBA, apostrophe=0xDE, backslash=0xDC,
+    leftbracket=0xDB, rightbracket=0xDD, grave=0xC0,
+}
+for i = 1, 24 do __keynames["f" .. i] = 0x6F + i end
+local function __vk_of(vk)
+    local n = tonumber(vk)
+    if n then return math.floor(n) end
+    local s = tostring(vk)
+    if #s == 1 then
+        local c = s:byte()
+        if c >= 97 and c <= 122 then c = c - 32 end -- lowercase -> uppercase
+        return c
+    end
+    return __keynames[s:lower()] or 0
+end
 local function __wieen_key(down, vk)
     return __wieen_host_value("\1k:", (down and "1" or "0") .. "\31"
-                              .. tostring(math.floor(tonumber(vk) or 0))) == true
+                              .. tostring(__vk_of(vk))) == true
 end
 keypress = function(vk) return __wieen_key(true, vk) end
 keyrelease = function(vk) return __wieen_key(false, vk) end
@@ -1185,6 +1244,189 @@ end
 saveinstance = saveinstance or function()
     error("saveinstance is not a part of this executor", 2)
 end
+
+-- ===================== extended executor compatibility =====================
+-- Everything below widens what scripting tutorials and popular scripts can
+-- call.  Where the client gives us a public path we do real work; where the
+-- only path is engine-internal we install a safe stand-in so the script keeps
+-- running instead of dying on a nil global.
+
+-- identity / instance helpers
+cloneref = cloneref or function(ref) return ref end
+compareinstances = compareinstances or function(a, b) return a == b end
+isexecutorclosure = isexecutorclosure or function() return false end
+
+-- best-effort instance enumeration
+getinstances = getinstances or function()
+    local ok, list = pcall(function() return game:GetDescendants() end)
+    return ok and list or {}
+end
+getnilinstances = getnilinstances or function() return {} end
+getloadedmodules = getloadedmodules or function() return {} end
+getcallingscript = getcallingscript or function() return nil end
+
+-- proximity prompt: there is a public input-hold API, use it for real
+fireproximityprompt = fireproximityprompt or function(prompt)
+    if prompt == nil then return false end
+    return (pcall(function()
+        local hold = tonumber(prompt.HoldDuration) or 0
+        prompt:InputHoldBegin()
+        if hold > 0 then task.wait(hold) end
+        prompt:InputHoldEnd()
+    end))
+end
+
+-- click detector / touch interest have no public fire path in this client
+fireclickdetector = fireclickdetector or function(cd)
+    if cd == nil then return false end
+    return (pcall(function()
+        if type(cd.Fire) == "function" then cd:Fire() end
+    end))
+end
+firetouchinterest = firetouchinterest or function() return end
+
+-- metamethod / closure internals: not reachable without native access
+getrawmetatable = getrawmetatable or function(obj)
+    if type(obj) ~= "table" then return nil end
+    local ok, mt = pcall(getmetatable, obj)
+    if ok then return mt end
+    return nil
+end
+setreadonly = setreadonly or function(t) return t end
+make_writeable = make_writeable or function(t) return t end
+makereadonly = makereadonly or function(t) return t end
+setnamecallmethod = setnamecallmethod or function() end
+getnamecallmethod = getnamecallmethod or function() return nil end
+getconnections = getconnections or function() return {} end
+getgc = getgc or function() return {} end
+getreg = getreg or function() return {} end
+getupvalues = getupvalues or function() return {} end
+getconstants = getconstants or function() return {} end
+setupvalue = setupvalue or function() return false end
+getproto = getproto or function() return nil end
+getstack = getstack or function() return {} end
+getcallbackvalue = getcallbackvalue or function() return nil end
+getscriptbytecode = getscriptbytecode or function() return nil end
+getscripthash = getscripthash or function() return nil end
+decompile = decompile or function()
+    return "-- decompile is not available in this executor"
+end
+
+-- hooks: we cannot patch engine closures from Lua, but callers keep the
+-- returned value as their "old function", so hand the original back
+hookfunction = hookfunction or function(old) return old end
+hookmetamethod = hookmetamethod or function(_obj, _method, fn) return fn end
+
+-- hidden properties (best effort; second return says "not good enough to restore")
+gethiddenproperty = gethiddenproperty or function(obj, prop)
+    local ok, v = pcall(function() return obj[prop] end)
+    if ok then return v, false end
+    return nil, false
+end
+sethiddenproperty = sethiddenproperty or function(obj, prop, val)
+    local ok = pcall(function() obj[prop] = val end)
+    return ok, false
+end
+
+-- base64 (pure Lua) — scripts lean on it constantly
+local __b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local function __b64enc(data)
+    data = tostring(data)
+    local bits = data:gsub(".", function(x)
+        local r, b = "", x:byte()
+        for i = 8, 1, -1 do
+            r = r .. ((b % 2 ^ i - b % 2 ^ (i - 1) > 0) and "1" or "0")
+        end
+        return r
+    end)
+    bits = bits .. "0000"
+    local out = bits:gsub("%d%d%d?%d?%d?%d?", function(x)
+        if #x < 6 then return "" end
+        local c = 0
+        for i = 1, 6 do
+            if x:sub(i, i) == "1" then c = c + 2 ^ (6 - i) end
+        end
+        return __b64chars:sub(c + 1, c + 1)
+    end)
+    return out .. ({ "", "==", "=" })[#data % 3 + 1]
+end
+local __b64lookup = {}
+for i = 1, #__b64chars do __b64lookup[__b64chars:sub(i, i)] = i - 1 end
+local function __b64dec(data)
+    data = tostring(data):gsub("[^" .. __b64chars .. "=]", "")
+    local bits = data:gsub(".", function(x)
+        if x == "=" then return "" end
+        local r, f = "", (__b64lookup[x] or 0)
+        for i = 6, 1, -1 do
+            r = r .. ((f % 2 ^ i - f % 2 ^ (i - 1) > 0) and "1" or "0")
+        end
+        return r
+    end)
+    return (bits:gsub("%d%d%d?%d?%d?%d?%d?%d?", function(x)
+        if #x ~= 8 then return "" end
+        local c = 0
+        for i = 1, 8 do
+            if x:sub(i, i) == "1" then c = c + 2 ^ (8 - i) end
+        end
+        return string.char(c)
+    end))
+end
+base64 = base64 or {}
+base64.encode = base64.encode or __b64enc
+base64.decode = base64.decode or __b64dec
+crypt = crypt or {}
+crypt.base64encode = crypt.base64encode or __b64enc
+crypt.base64decode = crypt.base64decode or __b64dec
+
+-- syn / fluxus / krnl / http: tables the common scripts probe
+http = http or {}
+syn = syn or {}
+fluxus = fluxus or {}
+krnl = krnl or {}
+for _, t in ipairs({ http, syn, fluxus, krnl }) do
+    if type(t) == "table" and t.request == nil then t.request = request end
+end
+syn.protect_gui = syn.protect_gui or function(gui) return gui end
+syn.unprotect_gui = syn.unprotect_gui or function(gui) return gui end
+syn.queue_on_teleport = syn.queue_on_teleport or queue_on_teleport
+syn.set_thread_identity = syn.set_thread_identity or setthreadidentity
+syn.get_thread_identity = syn.get_thread_identity or getthreadidentity
+syn.is_beta = syn.is_beta or function() return false end
+syn.version = syn.version or "2.748"
+
+-- aliases under alternate names
+toclipboard = toclipboard or setclipboard
+writeclipboard = writeclipboard or setclipboard
+getsynasset = getsynasset or getcustomasset
+queueonteleport = queueonteleport or queue_on_teleport
+getexecutorname = getexecutorname or function() return "Wieen" end
+
+-- publish every new name into both _G and getgenv() so lookups resolve
+do
+    local names = {
+        "cloneref", "compareinstances", "isexecutorclosure",
+        "getinstances", "getnilinstances", "getloadedmodules", "getcallingscript",
+        "fireproximityprompt", "fireclickdetector", "firetouchinterest",
+        "getrawmetatable", "setreadonly", "make_writeable", "makereadonly",
+        "setnamecallmethod", "getnamecallmethod", "getconnections",
+        "getgc", "getreg", "getupvalues", "getconstants", "setupvalue",
+        "getproto", "getstack", "getcallbackvalue", "getscriptbytecode",
+        "getscripthash", "decompile", "hookfunction", "hookmetamethod",
+        "gethiddenproperty", "sethiddenproperty", "base64", "crypt",
+        "http", "syn", "fluxus", "krnl", "toclipboard", "writeclipboard",
+        "getsynasset", "queueonteleport", "getexecutorname",
+    }
+    local env = (type(getgenv) == "function" and getgenv()) or _G
+    for _, n in ipairs(names) do
+        local v = _ENV and _ENV[n]
+        if v == nil then v = rawget(_G, n) end
+        if v == nil and type(env) == "table" then v = rawget(env, n) end
+        if v ~= nil then
+            rawset(_G, n, v)
+            if type(env) == "table" and env ~= _G then env[n] = v end
+        end
+    end
+end
 """
 
 
@@ -1262,18 +1504,22 @@ def flush_op(payload: bytes) -> None:
         data_len = number()
         data = payload[index:index + data_len]
         index += data_len
-        if kind == b"w":
-            path = workspace_path(name)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-        elif kind == b"d":
-            file_op("delfile", name, "")
-        elif kind == b"m":
-            file_op("makefolder", name, "")
-        elif kind == b"r":
-            file_op("delfolder", name, "")
-        else:
-            raise ValueError(f"unknown flush entry: {kind!r}")
+        try:
+            if kind == b"w":
+                path = workspace_path(name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            elif kind == b"d":
+                file_op("delfile", name, "")
+            elif kind == b"m":
+                file_op("makefolder", name, "")
+            elif kind == b"r":
+                file_op("delfolder", name, "")
+            else:
+                raise ValueError(f"unknown flush entry: {kind!r}")
+        except Exception as exc:  # one bad entry must never block the queue
+            print(f"wieen: skipped a pending write {name!r}: {exc}",
+                  file=sys.stderr)
 
 
 def file_op(op: str, raw_path: str, data: str):
@@ -1593,13 +1839,28 @@ def cmd_launch(args: argparse.Namespace) -> int:
     return subprocess.call(cmd)
 
 
+def _gui_python() -> str:
+    """Python that can import PyQt6 — prefers the project venv."""
+    venv = REPO / "work" / "gui-venv" / "bin" / "python3"
+    if venv.exists():
+        return str(venv)
+    return sys.executable
+
+
 def cmd_gui(args: argparse.Namespace) -> int:
     """Start the interface of the injector."""
     script = REPO / "src" / "gui" / "wieen_gui.py"
     if not script.exists():
         print(f"interface missing: {script}", file=sys.stderr)
         return 1
-    return subprocess.call([sys.executable, str(script)])
+    py = _gui_python()
+    if subprocess.call([py, "-c", "import PyQt6"], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL) != 0:
+        print("PyQt6 is not installed for this interpreter.",
+              file=sys.stderr)
+        print("run: bash tools/setup_gui.sh", file=sys.stderr)
+        return 1
+    return subprocess.call([py, str(script)])
 
 
 def cmd_status(args: argparse.Namespace) -> int:

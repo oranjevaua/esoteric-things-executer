@@ -1,0 +1,5 @@
+[package]
+name = "wieen-proto"
+version = "0.1.0"
+edition = "2021"
+description = "Wire protocol of Wieen: the v1 container, the socket frames and the host-request markers"

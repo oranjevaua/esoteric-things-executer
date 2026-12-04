@@ -1,0 +1,17 @@
+[package]
+name = "wieen-compiler-ffi"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+description = "PoC: compile Luau source to bytecode from Rust via a C++ shim over libLuau"
+
+[lib]
+name = "wieen_compiler_ffi"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wieen-compile-poc"
+path = "src/main.rs"
+
+[dependencies]
+wieen-proto = { path = "../wieen-proto" }

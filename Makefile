@@ -86,7 +86,7 @@ symbols:
 	python3 tools/scan_symbols.py
 
 gui:
-	python3 src/gui/wieen_gui.py
+	python3 src/cli/wieen.py gui
 
 clean:
 	rm -rf $(BUILD_DIR)

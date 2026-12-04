@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Launch the Wieen interface, preparing PyQt6 in a private venv if needed.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+venv="$here/work/gui-venv"
+
+if ! { [ -x "$venv/bin/python3" ] && "$venv/bin/python3" -c 'import PyQt6' 2>/dev/null; }; then
+    bash "$here/tools/setup_gui.sh"
+fi
+
+exec "$venv/bin/python3" "$here/src/gui/wieen_gui.py" "$@"
