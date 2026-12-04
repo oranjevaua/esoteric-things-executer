@@ -103,7 +103,7 @@ fn lua_quote(text: &str) -> String {
             '\\' => out.push_str("\\\\"),
             '\n' => out.push_str("\\n"),
             c if (c as u32) < 32 || (c as u32) == 127 => {
-                out.push_str(&format!("\\{}", c as u32))
+                out.push_str(&format!("\\{:03}", c as u32))
             }
             c => out.push(c),
         }
@@ -251,10 +251,33 @@ fn files_prelude() -> String {
         .map(|d| format!("[{}]=true", lua_literal(d.as_bytes())))
         .collect();
 
-    FILES_PRELUDE_BODY
-        .replace("%ROOT%", &root_lit)
-        .replace("%FILES%", &files_lit.join(","))
-        .replace("%DIRS%", &dirs_lit.join(","))
+    let files = files_lit.join(",");
+    let dirs = dirs_lit.join(",");
+    let t = FILES_PRELUDE_BODY;
+    let mut out = String::with_capacity(t.len());
+    let mut idx = 0;
+    while idx < t.len() {
+        let rest = &t[idx..];
+        if let Some(r) = rest.strip_prefix("%ROOT%") {
+            out.push_str(&root_lit);
+            idx = t.len() - r.len();
+            continue;
+        }
+        if let Some(r) = rest.strip_prefix("%FILES%") {
+            out.push_str(&files);
+            idx = t.len() - r.len();
+            continue;
+        }
+        if let Some(r) = rest.strip_prefix("%DIRS%") {
+            out.push_str(&dirs);
+            idx = t.len() - r.len();
+            continue;
+        }
+        let ch = rest.chars().next().unwrap();
+        out.push(ch);
+        idx += ch.len_utf8();
+    }
+    out
 }
 
 // ---------------------------------------------------------- prelude cache
@@ -414,9 +437,9 @@ fn flush_op(payload: &[u8]) {
             return Err("the flush payload is broken".into());
         }
         let value: usize = std::str::from_utf8(&payload[start..*index])
-            .unwrap()
+            .map_err(|_| "the flush payload is broken".to_string())?
             .parse()
-            .unwrap();
+            .map_err(|_| "the flush payload is broken".to_string())?;
         *index += 1;
         Ok(value)
     };
@@ -432,20 +455,22 @@ fn flush_op(payload: &[u8]) {
             Ok(n) => n,
             Err(_) => return,
         };
-        if index + name_len > payload.len() {
-            return;
-        }
-        let name = String::from_utf8_lossy(&payload[index..index + name_len]).to_string();
-        index += name_len;
+        let name_end = match index.checked_add(name_len) {
+            Some(e) if e <= payload.len() => e,
+            _ => return,
+        };
+        let name = String::from_utf8_lossy(&payload[index..name_end]).to_string();
+        index = name_end;
         let data_len = match read_number(payload, &mut index) {
             Ok(n) => n,
             Err(_) => return,
         };
-        if index + data_len > payload.len() {
-            return;
-        }
-        let data = payload[index..index + data_len].to_vec();
-        index += data_len;
+        let data_end = match index.checked_add(data_len) {
+            Some(e) if e <= payload.len() => e,
+            _ => return,
+        };
+        let data = payload[index..data_end].to_vec();
+        index = data_end;
         let res = match kind {
             b'w' => workspace_path(&name)
                 .and_then(|p| {
@@ -474,6 +499,8 @@ fn curl() -> &'static str {
 fn fetch_link(url: &str) -> Result<Vec<u8>, String> {
     let out = Command::new(curl())
         .args(["-sS", "-L", "--max-time", "20", "-A", "wieen"])
+        .arg("--max-filesize")
+        .arg(FETCH_LIMIT.to_string())
         .arg(url)
         .stdin(Stdio::null())
         .output()
@@ -558,7 +585,9 @@ fn http_request(options: &str) -> String {
     let code_str = String::from_utf8_lossy(&out.stdout).trim().to_string();
     let code: i64 = code_str.parse().unwrap_or(0);
 
-    let _ = fs::remove_file(&body_in.unwrap_or_default());
+    if let Some(b) = &body_in {
+        let _ = fs::remove_file(b);
+    }
     let body_bytes = fs::read(&body_file).unwrap_or_default();
     let hdr_text = fs::read_to_string(&hdr_file).unwrap_or_default();
     let _ = fs::remove_file(&hdr_file);

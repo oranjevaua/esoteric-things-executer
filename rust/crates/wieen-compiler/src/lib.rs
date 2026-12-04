@@ -97,7 +97,7 @@ impl<'a> Blob<'a> {
         Self { data, off: 0 }
     }
     fn eof(&self, n: usize) -> bool {
-        self.off + n > self.data.len()
+        self.off.checked_add(n).map_or(true, |e| e > self.data.len())
     }
     fn u8(&mut self) -> Result<u8, String> {
         if self.eof(1) {

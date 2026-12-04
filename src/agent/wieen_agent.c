@@ -886,9 +886,15 @@ static int g_tag_str = 5;  /* the TValue tag of a string */
 
 static int dbg_slot_num(const char* tv)
 {
+    double d;
     if (!tv || !page_is_mapped(tv) || *(int*)(tv + 12) != g_tag_num)
         return 0;
-    return (int)*(double*)tv;
+    d = *(double*)tv;
+    /* reject NaN and out-of-range indexes before the int cast (the cast of a
+     * huge/NaN double is UB and lets a script drive a wild index). */
+    if (!(d >= -1000000.0 && d <= 1000000.0))
+        return 0;
+    return (int)d;
 }
 
 static int dbg_tv_any(const char* tv)
@@ -1436,7 +1442,8 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         if (!g_upval_layout)
             dbg_calibrate(cl);
         u = dbg_upvalue(cl, idx);
-        if (u && page_is_mapped(cslot))
+        if (u && page_is_mapped(u) && page_is_mapped((char*)u + DBG_TV - 1) &&
+            page_is_mapped(cslot))
             memcpy(u, cslot, DBG_TV);
     }
     else if (strcmp(op, "gi") == 0)
@@ -1546,7 +1553,10 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 16) : 0;
         void* tmpl = *(void**)cslot;
         int idx = dbg_slot_num(aslot);
-        void* cp = pp && idx >= 1 ? pp[idx - 1] : 0;
+        void* cp = 0;
+        if (pp && idx >= 1 && idx <= 1024 &&
+            page_is_mapped((char*)pp + (idx - 1) * (int)sizeof(void*)))
+            cp = pp[idx - 1];
         if (cp && dbg_proto_ok(cp) && tmpl && page_is_mapped(tmpl) &&
             *(unsigned char*)((char*)cp + 7) == 0)
         {
@@ -2978,7 +2988,7 @@ static int run_chunk(void* parent, const unsigned char* chunk, size_t bclen,
             }
             unsigned long len = read_u32(chunk + off);
             off += 4;
-            if (off + len > bclen)
+            if (off > bclen || len > bclen - off)
             {
                 *message = "the parts of the script are broken";
                 *messagelen = strlen(*message);

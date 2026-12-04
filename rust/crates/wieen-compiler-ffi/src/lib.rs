@@ -37,7 +37,19 @@ pub fn compile_raw(source: &str) -> Result<Vec<u8>, String> {
     let mut outsize: usize = 0;
     let rc = unsafe { wieen_luau_compile(c.as_ptr(), source.len(), &mut out, &mut outsize) };
     if rc != 0 || out.is_null() {
-        return Err("luau_compile returned null".into());
+        let msg = if !out.is_null() && outsize > 0 {
+            let text = unsafe { slice::from_raw_parts(out as *const u8, outsize) };
+            let s = String::from_utf8_lossy(text).trim().to_string();
+            unsafe { wieen_free(out) };
+            if s.is_empty() {
+                "luau_compile failed".to_string()
+            } else {
+                s
+            }
+        } else {
+            "luau_compile returned null".to_string()
+        };
+        return Err(msg);
     }
     let bytes = unsafe { slice::from_raw_parts(out as *const u8, outsize) }.to_vec();
     unsafe { wieen_free(out) };

@@ -200,7 +200,9 @@ isreadonly = function(t)
         local ok, frozen = pcall(table.isfrozen, t)
         if ok then return frozen end
     end
-    local ok = pcall(function() t[{}] = true end)
+    local key = {}
+    local ok = pcall(function() t[key] = true end)
+    if ok then t[key] = nil end
     return not ok
 end
 
@@ -369,6 +371,7 @@ lz4decompress = function(block, size)
             local b
             repeat
                 b = block:byte(i)
+                if not b then break end
                 i = i + 1
                 literals = literals + b
             until b ~= 255
@@ -378,7 +381,9 @@ lz4decompress = function(block, size)
             i = i + literals
         end
         if i > n or (size > 0 and #buf >= size) then break end
-        local offset = block:byte(i) + block:byte(i + 1) * 256
+        local lo, hi = block:byte(i), block:byte(i + 1)
+        if not lo or not hi then break end
+        local offset = lo + hi * 256
         i = i + 2
         if offset == 0 then break end
         local match = token % 16
@@ -386,6 +391,7 @@ lz4decompress = function(block, size)
             local b
             repeat
                 b = block:byte(i)
+                if not b then break end
                 i = i + 1
                 match = match + b
             until b ~= 255
@@ -936,16 +942,19 @@ end
 consoleclear = consoleclear or rconsoleclear
 consoleprint = consoleprint or rconsoleprint
 consolecreate = consolecreate or rconsolecreate
-consoledestroy = consoledestroy or rconsoledestroy
-consoleinput = consoleinput or rconsoleinput
-consolesettitle = consolesettitle or rconsolesettitle
+consoledestroy = consoledestroy or rconsoledestroy or function() return true end
+consoleinput = consoleinput or rconsoleinput or function() return "" end
+consolesettitle = consolesettitle or rconsolesettitle or rconsolename or function() return true end
 
 -- the rest of the names the scripts look up, with a safe stand-in each
 isgameactive = isgameactive or function() return true end
 getthreadcontext = getthreadcontext or function() return (getthreadidentity and getthreadidentity()) or 8 end
 setthreadcontext = setthreadcontext or function(ctx) return ctx end
 replaceclosure = replaceclosure or function(f, _) return f end
-getscriptfunction = getscriptfunction or function(f) return f end
+getscriptfunction = getscriptfunction or function(target)
+    if type(target) == "function" then return target end
+    return nil
+end
 dumpstring = dumpstring or function(f) return (type(f) == "function") and tostring(f) or "" end
 
 -- proximity prompt: there is a public input-hold API, use it for real
@@ -994,10 +1003,6 @@ getscripthash = getscripthash or function() return nil end
 -- a function is already a closure: hand it back. a Script/LocalScript's main
 -- closure is engine-internal and out of reach of a client script, so nil.
 getscriptclosure = getscriptclosure or function(target)
-    if type(target) == "function" then return target end
-    return nil
-end
-getscriptfunction = getscriptfunction or function(target)
     if type(target) == "function" then return target end
     return nil
 end
@@ -1121,7 +1126,8 @@ do
     }
     local env = (type(getgenv) == "function" and getgenv()) or _G
     for _, n in ipairs(names) do
-        local v = _ENV and _ENV[n]
+        local v
+        if type(__wieen_env) == "table" then v = rawget(__wieen_env, n) end
         if v == nil then v = rawget(_G, n) end
         if v == nil and type(env) == "table" then v = rawget(env, n) end
         if v ~= nil then
@@ -1246,7 +1252,9 @@ do
         raw("sc", f, i, nil, v)
     end
     function d.getstack(level, idx)
-        if not ready() then return idx ~= nil and nil or {} end
+        if not ready() then
+            if idx ~= nil then return nil else return {} end
+        end
         if idx ~= nil then
             return raw("gs", nil, level, idx, nil)
         end
