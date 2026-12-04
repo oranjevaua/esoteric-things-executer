@@ -33,6 +33,8 @@
 
 - **Скорость — условный флеш: ГОТОВО**. `exec()` делает второй прогон (флеш файловых записей) только если скрипт может писать (`may_write`: токены writefile/appendfile/makefolder/delfile/delfolder/wax*/__wieen_fs). Read-only сниппет больше не платит второй resume-тик: ~66 мс -> ~32 мс round-trip (2x). Динамическая запись не теряется — её флешит prelude следующего exec.
 
+- **Фаза speed #2 подтверждена in-game**: IY-лонч через Rust-хост -> `load ok=true err=nil`; probe -> `IY_LOADED=true heavy=1 cmdbar=true player=Powerspark4798`; signal11=0. Косметика `IY_LOADED` теперь видна (getgenv->_G). Итог скорости: ~66ms -> ~16ms (~4x). Фаза скорости ЗАКРЫТА.
+
 > Остаются фазы 2b (нативный rewrite_httpget/split — сейчас эти пути идут
 > через C++-инструмент), GUI и обновление README.
 
