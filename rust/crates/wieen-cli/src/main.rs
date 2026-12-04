@@ -257,6 +257,91 @@ fn files_prelude() -> String {
         .replace("%DIRS%", &dirs_lit.join(","))
 }
 
+// ---------------------------------------------------------- prelude cache
+
+/// A cheap signature of the workspace, from metadata only (no file reads):
+/// the paths, sizes and modification times of every regular file.
+fn workspace_sig() -> u64 {
+    fn walk(base: &Path, root: &Path, parts: &mut Vec<String>) {
+        let rel_base = base
+            .strip_prefix(root)
+            .map(|p| p.to_string_lossy().replace('\\', "/"))
+            .unwrap_or_default();
+        let rd = match fs::read_dir(base) {
+            Ok(r) => r,
+            Err(_) => return,
+        };
+        let mut names: Vec<PathBuf> = rd.filter_map(|e| e.ok().map(|e| e.path())).collect();
+        names.sort();
+        for path in names {
+            let meta = match fs::symlink_metadata(&path) {
+                Ok(m) => m,
+                Err(_) => continue,
+            };
+            if meta.file_type().is_symlink() {
+                continue;
+            }
+            if meta.is_dir() {
+                walk(&path, root, parts);
+                continue;
+            }
+            if !meta.is_file() {
+                continue;
+            }
+            let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            let rel = if rel_base.is_empty() {
+                name
+            } else {
+                format!("{}/{}", rel_base, name)
+            };
+            let mtime = meta
+                .modified()
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_nanos())
+                .unwrap_or(0);
+            parts.push(format!("{}\t{}\t{}", rel, meta.len(), mtime));
+        }
+    }
+    let root = workspace();
+    let mut parts = Vec::new();
+    walk(&root, &root, &mut parts);
+    parts.sort();
+    fnv1a(parts.join("\n").as_bytes())
+}
+
+fn fnv1a(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+fn prelude_cache_path() -> PathBuf {
+    wieen_dir().join("prelude_cache.luau")
+}
+
+/// The file-functions prelude, cached on disk and rebuilt only when the
+/// workspace signature changes. The cache stores the signature as its first
+/// line, so a stale cache is detected without rebuilding the Lua literals.
+/// The returned text is byte-identical to `files_prelude()`.
+fn files_prelude_cached() -> String {
+    let sig = workspace_sig();
+    let path = prelude_cache_path();
+    if let Ok(text) = fs::read_to_string(&path) {
+        if let Some((head, body)) = text.split_once('\n') {
+            if head == format!("{:#018x}", sig) {
+                return body.to_string();
+            }
+        }
+    }
+    let body = files_prelude();
+    let _ = fs::write(&path, format!("{:#018x}\n{}", sig, body));
+    body
+}
+
 // ------------------------------------------------------------- file ops
 
 fn file_op(op: &str, raw_path: &str, data: &[u8]) -> Result<Value, String> {
@@ -956,13 +1041,13 @@ fn may_write(source: &str) -> bool {
 
 fn exec(source: &str) -> Result<String, String> {
     let full = format!("{}{}", BOOTSTRAP, source);
-    let code = compile(&full, &files_prelude(), &plain_opts())?;
+    let code = compile(&full, &files_prelude_cached(), &plain_opts())?;
     let result = run(&code)?;
     // Only a script that can write needs the extra run that flushes now; a
     // read-only script pays no second resume tick. A dynamic write is not
     // lost: the prelude of the next exec flushes whatever is still queued.
     if may_write(source) {
-        let _ = run(&compile("return 1", &files_prelude(), &plain_opts()).unwrap_or_default());
+        let _ = run(&compile("return 1", &files_prelude_cached(), &plain_opts()).unwrap_or_default());
     }
     Ok(result)
 }
