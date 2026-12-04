@@ -1733,6 +1733,77 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         }
         DBG_PUSHNUM(1);
     }
+    else if (strcmp(op, "tdump") == 0)
+    {
+        /* read-only: dump a table's raw bytes so the metatable* field (for
+         * getrawmetatable) can be located by diffing a table with and
+         * without a metatable. */
+        void* o = *(void**)obj;
+        if (o && page_is_mapped(o))
+        {
+            unsigned char* b = (unsigned char*)o;
+            int off;
+            wieen_log("wieen: tdump obj=%p tag=%d hdr=%02x %02x %02x %02x\n",
+                      o, *(int*)(obj + 12), b[0], b[1], b[2], b[3]);
+            for (off = 0; off <= 0x100; off += 8)
+            {
+                if (!page_is_mapped((char*)o + off))
+                    break;
+                wieen_log("wieen:   o+0x%x = %016llx\n", off,
+                          *(unsigned long long*)((char*)o + off));
+            }
+        }
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "tm") == 0)
+    {
+        /* getrawmetatable: read the LuaTable metatable* field at +0xe8
+         * (bypasses a locked __metatable). Pushes the raw metatable table. */
+        void* tb = *(void**)obj;
+        void* mtv = 0;
+        if (tb && page_is_mapped(tb) && page_is_mapped((char*)tb + 0x10))
+            mtv = *(void**)((char*)tb + 0x10);
+        if (mtv && page_is_mapped(mtv) && ((unsigned char*)mtv)[1] == 0x06)
+        {
+            *(void**)(base + n * DBG_TV) = mtv;
+            *(int*)(base + n * DBG_TV + 12) = 6; /* TValue tag: table */
+            n++;
+            wieen_log("wieen: tm tbl=%p mt=%p\n", tb, mtv);
+        }
+        else
+            DBG_PUSHNIL();
+    }
+    else if (strcmp(op, "sro") == 0)
+    {
+        /* setreadonly(t, ro): toggle the frozen bit at table+0x5 bit0 */
+        void* tb = *(void**)obj;
+        int btag = *(int*)(aslot + 12);
+        int bval = *(unsigned char*)aslot;
+        int want = (btag == 1) ? (bval != 0) : (btag != 0);
+        if (tb && page_is_mapped(tb) && page_is_mapped((char*)tb + 0x5))
+        {
+            unsigned char* f = (unsigned char*)tb + 0x5;
+            if (want) *f = (unsigned char)(*f | 0x01);
+            else      *f = (unsigned char)(*f & ~0x01);
+            wieen_log("wieen: sro tbl=%p -> %d\n", tb, want);
+            DBG_PUSHNUM(1);
+        }
+        else
+            DBG_PUSHNIL();
+    }
+    else if (strcmp(op, "iro") == 0)
+    {
+        void* tb = *(void**)obj;
+        if (tb && page_is_mapped(tb) && page_is_mapped((char*)tb + 0x5))
+        {
+            long ro = (long)(((*(unsigned char*)((char*)tb + 0x5)) & 0x01));
+            *(void**)(base + n * DBG_TV) = (void*)ro;
+            *(int*)(base + n * DBG_TV + 12) = 1; /* boolean */
+            n++;
+        }
+        else
+            DBG_PUSHNIL();
+    }
     else
     {
         wieen_log("wieen: unknown debug op %s\n", op);

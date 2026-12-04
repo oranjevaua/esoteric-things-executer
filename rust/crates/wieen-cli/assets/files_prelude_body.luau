@@ -196,6 +196,11 @@ end
 
 isreadonly = function(t)
     if type(t) ~= "table" then return false end
+    local dg = rawget(_G, "debug")
+    if type(dg) == "table" and type(dg._iro) == "function" then
+        local ok, ro = pcall(dg._iro, t)
+        if ok and ro ~= nil then return ro == true end
+    end
     if table.isfrozen ~= nil then
         local ok, frozen = pcall(table.isfrozen, t)
         if ok then return frozen end
@@ -1013,9 +1018,15 @@ end
 firetouchinterest = firetouchinterest or function() return end
 
 -- metamethod / closure internals: not reachable without native access
-getrawmetatable = function(obj)
+local function __getrawmetatable_impl(obj)
     if type(obj) ~= "table" then return nil end
-    -- bypass a locked __metatable when the engine exposes debug.getmetatable
+    -- read the raw metatable straight from the LuaTable struct (bypasses a
+    -- locked __metatable); falls back to the normal accessors otherwise.
+    local dg = rawget(_G, "debug")
+    if type(dg) == "table" and type(dg._tm) == "function" then
+        local ok, mt = pcall(dg._tm, obj)
+        if ok and mt ~= nil then return mt end
+    end
     if type(debug) == "table" and type(debug.getmetatable) == "function" then
         local ok, mt = pcall(debug.getmetatable, obj)
         if ok and mt ~= nil then return mt end
@@ -1024,17 +1035,34 @@ getrawmetatable = function(obj)
     if ok then return mt end
     return nil
 end
--- Luau can freeze a table (irreversible): real setreadonly/makereadonly.
--- make_writeable cannot unfreeze (no engine unfreeze exists) -> no-op.
+getrawmetatable = __getrawmetatable_impl
+rawset(_G, "getrawmetatable", __getrawmetatable_impl)
+-- setreadonly / makereadonly / make_writeable via the LuaTable frozen bit
+-- (o+0x5 bit0 through the agent), so it is REVERSIBLE unlike table.freeze.
 setreadonly = function(t, ro)
-    if type(t) == "table" and ro ~= false and type(table) == "table" and table.freeze then
-        pcall(table.freeze, t)
+    if type(t) ~= "table" then return t end
+    local dg = rawget(_G, "debug")
+    if type(dg) == "table" and type(dg._sro) == "function" then
+        local ok = pcall(dg._sro, t, (ro ~= false))
+        if ok then return t end
     end
+    if ro ~= false and type(table) == "table" and table.freeze then pcall(table.freeze, t) end
     return t
 end
-make_writeable = function(t) return t end
+make_writeable = function(t)
+    if type(t) ~= "table" then return t end
+    local dg = rawget(_G, "debug")
+    if type(dg) == "table" and type(dg._sro) == "function" then pcall(dg._sro, t, false) end
+    return t
+end
 makereadonly = function(t)
-    if type(t) == "table" and type(table) == "table" and table.freeze then pcall(table.freeze, t) end
+    if type(t) ~= "table" then return t end
+    local dg = rawget(_G, "debug")
+    if type(dg) == "table" and type(dg._sro) == "function" then
+        local ok = pcall(dg._sro, t, true)
+        if ok then return t end
+    end
+    if type(table) == "table" and table.freeze then pcall(table.freeze, t) end
     return t
 end
 setnamecallmethod = setnamecallmethod or function() end
@@ -1370,6 +1398,10 @@ do
     end
     d._objdump = function(o) return raw("objdump", o, nil, nil, nil) end
     d._pdump = function(f) return raw("pdump", f, nil, nil, nil) end
+    d._tdump = function(o) return raw("tdump", o, nil, nil, nil) end
+    d._tm = function(o) return raw("tm", o, nil, nil, nil) end
+    d._sro = function(t, ro) return raw("sro", t, ro, nil, nil) end
+    d._iro = function(t) return raw("iro", t, nil, nil, nil) end
     d.hookfunction = function(old, new)
         if type(old) ~= "function" or type(new) ~= "function" then return old end
         if type(iscclosure) == "function" and (iscclosure(old) or iscclosure(new)) then return old end
