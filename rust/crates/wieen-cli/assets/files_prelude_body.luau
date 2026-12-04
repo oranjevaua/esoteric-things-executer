@@ -1282,6 +1282,7 @@ do
         return out
     end
     d._objdump = function(o) return raw("objdump", o, nil, nil, nil) end
+    d._pdump = function(f) return raw("pdump", f, nil, nil, nil) end
     d.hookfunction = function(old, new)
         if type(old) ~= "function" or type(new) ~= "function" then return old end
         if type(iscclosure) == "function" and (iscclosure(old) or iscclosure(new)) then return old end

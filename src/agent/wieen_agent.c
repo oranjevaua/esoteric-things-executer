@@ -1645,6 +1645,44 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         }
         DBG_PUSHNUM(1);
     }
+    else if (strcmp(op, "pdump") == 0)
+    {
+        /* read-only: dump a function's Proto so the real sizek/k/header
+         * offsets can be read for "complex" protos (constants + nested). */
+        void* cl = *(void**)obj;
+        void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 0x18) : 0;
+        if (pr && page_is_mapped(pr))
+        {
+            unsigned char* b = (unsigned char*)pr;
+            int off;
+            char* k;
+            int i;
+            wieen_log("wieen: pdump cl=%p proto=%p hdr=%02x %02x %02x %02x %02x %02x %02x %02x\n",
+                      cl, pr, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+            for (off = 0; off <= 0x140; off += 8)
+            {
+                if (!page_is_mapped((char*)pr + off))
+                    break;
+                wieen_log("wieen:   p+0x%x = %p\n", off,
+                          *(void**)((char*)pr + off));
+            }
+            k = *(char**)((char*)pr + 0x70);
+            if (k && page_is_mapped(k))
+            {
+                for (i = 0; i < 8; i++)
+                {
+                    char* tv = k + i * DBG_TV;
+                    if (!page_is_mapped(tv))
+                        break;
+                    wieen_log("wieen:   K[%d] val=%016llx tt=%d\n", i,
+                              *(unsigned long long*)tv, *(int*)(tv + 12));
+                }
+            }
+            else
+                wieen_log("wieen:   K(+0x70)=%p not mapped\n", k);
+        }
+        DBG_PUSHNUM(1);
+    }
     else
     {
         wieen_log("wieen: unknown debug op %s\n", op);
