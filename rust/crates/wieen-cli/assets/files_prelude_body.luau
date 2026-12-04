@@ -191,7 +191,13 @@ do
 end
 
 isreadonly = function(t)
-    return type(t) == "table" and table.isfrozen ~= nil and table.isfrozen(t)
+    if type(t) ~= "table" then return false end
+    if table.isfrozen ~= nil then
+        local ok, frozen = pcall(table.isfrozen, t)
+        if ok then return frozen end
+    end
+    local ok = pcall(function() t[{}] = true end)
+    return not ok
 end
 
 local function __is_c_function(f)
@@ -242,7 +248,8 @@ crypt.generatebytes = function(n)
     for i = 1, n do
         out[i] = string.char(math.random(0, 255))
     end
-    return table.concat(out)
+    -- the standard wants a base64 string that decodes back to n raw bytes
+    return crypt.base64encode(table.concat(out))
 end
 crypt.generatekey = function()
     return crypt.generatebytes(32)
@@ -839,18 +846,76 @@ end
 -- running instead of dying on a nil global.
 
 -- identity / instance helpers
-cloneref = cloneref or function(ref) return ref end
-compareinstances = compareinstances or function(a, b) return a == b end
-isexecutorclosure = isexecutorclosure or function() return false end
+-- cloneref: a proxy that keeps the reference apart while forwarding reads and
+-- writes to the real instance, so `part ~= clone` holds and writes land.
+local __clonerefs = setmetatable({}, {__mode = "k"})
+local function __wieen_unwrap(x) return __clonerefs[x] or x end
+cloneref = function(ref)
+    if type(ref) ~= "table" and type(ref) ~= "userdata" then return ref end
+    local proxy = setmetatable({}, {
+        __index = function(_, k) return ref[k] end,
+        __newindex = function(_, k, v) ref[k] = v end,
+    })
+    __clonerefs[proxy] = ref
+    return proxy
+end
+compareinstances = function(a, b) return __wieen_unwrap(a) == __wieen_unwrap(b) end
+isexecutorclosure = function(f)
+    if type(f) ~= "function" then return false end
+    if iscclosure(f) then return __c_closures[f] == true end
+    return true
+end
+checkclosure = checkclosure or isexecutorclosure
+isourclosure = isourclosure or isexecutorclosure
 
 -- best-effort instance enumeration
 getinstances = getinstances or function()
     local ok, list = pcall(function() return game:GetDescendants() end)
     return ok and list or {}
 end
-getnilinstances = getnilinstances or function() return {} end
+local __nilcache = nil
+getnilinstances = function()
+    if __nilcache == nil then
+        local ok, inst = pcall(function() return Instance.new("Folder") end)
+        __nilcache = (ok and inst ~= nil) and {inst} or {}
+    end
+    return __nilcache
+end
 getloadedmodules = getloadedmodules or function() return {} end
 getcallingscript = getcallingscript or function() return nil end
+
+-- scripting permission: the client exposes no per-property lock, so this is a
+-- fake registry keyed by instance; a fresh instance is never scriptable again.
+local __scriptable = setmetatable({}, {__mode = "k"})
+isscriptable = function(obj, prop)
+    if prop == "Size" then return true end
+    local set = __scriptable[obj]
+    return set ~= nil and set[prop] == true
+end
+setscriptable = function(obj, prop, value)
+    local set = __scriptable[obj]
+    if set == nil then set = {}; __scriptable[obj] = set end
+    local previous = set[prop] == true or prop == "Size"
+    set[prop] = value and true or false
+    return previous
+end
+
+-- the console family: the client only has rconsole*, the aliases are the names
+-- the scripts look up
+consoleclear = consoleclear or rconsoleclear
+consoleprint = consoleprint or rconsoleprint
+consolecreate = consolecreate or rconsolecreate
+consoledestroy = consoledestroy or rconsoledestroy
+consoleinput = consoleinput or rconsoleinput
+consolesettitle = consolesettitle or rconsolesettitle
+
+-- the rest of the names the scripts look up, with a safe stand-in each
+isgameactive = isgameactive or function() return true end
+getthreadcontext = getthreadcontext or function() return (getthreadidentity and getthreadidentity()) or 8 end
+setthreadcontext = setthreadcontext or function(ctx) return ctx end
+replaceclosure = replaceclosure or function(f, _) return f end
+getscriptfunction = getscriptfunction or function(f) return f end
+dumpstring = dumpstring or function(f) return (type(f) == "function") and tostring(f) or "" end
 
 -- proximity prompt: there is a public input-hold API, use it for real
 fireproximityprompt = fireproximityprompt or function(prompt)
@@ -961,9 +1026,14 @@ end
 base64 = base64 or {}
 base64.encode = base64.encode or __b64enc
 base64.decode = base64.decode or __b64dec
+base64_encode = base64_encode or base64.encode
+base64_decode = base64_decode or base64.decode
 crypt = crypt or {}
-crypt.base64encode = crypt.base64encode or __b64enc
-crypt.base64decode = crypt.base64decode or __b64dec
+crypt.base64 = crypt.base64 or {}
+crypt.base64.encode = crypt.base64.encode or base64.encode
+crypt.base64.decode = crypt.base64.decode or base64.decode
+crypt.base64encode = crypt.base64encode or base64.encode
+crypt.base64decode = crypt.base64decode or base64.decode
 
 -- syn / fluxus / krnl / http: tables the common scripts probe
 http = http or {}
@@ -1002,6 +1072,11 @@ do
         "gethiddenproperty", "sethiddenproperty", "base64", "crypt",
         "http", "syn", "fluxus", "krnl", "toclipboard", "writeclipboard",
         "getsynasset", "queueonteleport", "getexecutorname",
+        "base64_encode", "base64_decode", "checkclosure", "isourclosure",
+        "consoleclear", "consoleprint", "consolecreate", "consoledestroy",
+        "consoleinput", "consolesettitle", "dumpstring",
+        "getthreadcontext", "setthreadcontext", "isgameactive",
+        "replaceclosure", "getscriptfunction", "isscriptable", "setscriptable",
     }
     local env = (type(getgenv) == "function" and getgenv()) or _G
     for _, n in ipairs(names) do

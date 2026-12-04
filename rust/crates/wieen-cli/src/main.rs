@@ -940,13 +940,35 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         eprintln!("usage: wieen <source> [sock_path]");
+        eprintln!("       wieen run <file> [sock_path]");
         std::process::exit(2);
     }
+    // `run <file>` reads the source from a file (a test script, a place
+    // script), everything else is a snippet given on the command line.
+    let (source, sock) = if args[1] == "run" {
+        let file = match args.get(2) {
+            Some(f) => f,
+            None => {
+                eprintln!("wieen: run needs a file");
+                std::process::exit(2);
+            }
+        };
+        let text = match std::fs::read(file) {
+            Ok(b) => String::from_utf8_lossy(&b).to_string(),
+            Err(e) => {
+                eprintln!("wieen: cannot read {file}: {e}");
+                std::process::exit(1);
+            }
+        };
+        (text, args.get(3).cloned())
+    } else {
+        (args[1].clone(), args.get(2).cloned())
+    };
     // optional socket override
-    if let Some(sock) = args.get(2) {
+    if let Some(sock) = sock {
         env::set_var("WIEEN_SOCKET", sock);
     }
-    match exec(&args[1]) {
+    match exec(&source) {
         Ok(result) => println!("{result}"),
         Err(e) => {
             eprintln!("wieen: {e}");
