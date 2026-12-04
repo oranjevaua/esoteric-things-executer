@@ -21,8 +21,16 @@
 > - **Фаза 3 — `wieen-cli`: ГОТОВО (end-to-end)**. `wieen 'return 6*7'` через
 >   Rust-хост против живого C-агента вернул `42` и `5050` — весь путь
 >   wrap+compile+translate+container+frame+socket+read без Python.
+> - **Фаза 3 (полный цикл маркеров): ГОТОВО.** Rust-хост обслуживает
+>   `\x00http:` (curl), `\x00fetch:` (curl+compile), `\x00file:` (flush_op +
+>   snapshot + file_op), `\x00request:`, `\x00clipboard:`, `\x00asset:`,
+>   `\x00key:`/`\x00mouse:` (ydotool) и `\x00compile:`, отвечая
+>   `\x00compiled:`+bytecode. Проверено вживую: `game:HttpGet` → `Example
+>   Domain`; `writefile`→`readfile` между чанками → `hi`; signal 11 = 0.
+>   BOOTSTRAP и FILES_PRELUDE_BODY берутся из ассетов байт-в-байт.
 >
-> Остаются фазы 2b, полный CLI-цикл маркеров (BOOTSTRAP/files_prelude) и GUI.
+> Остаются фазы 2b (нативный rewrite_httpget/split — сейчас эти пути идут
+> через C++-инструмент), GUI и обновление README.
 
 ## 1. Границы: что НЕ переносим
 
