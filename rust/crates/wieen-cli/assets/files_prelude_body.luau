@@ -1247,6 +1247,28 @@ do
     rawset(_G, "debug", d)
     pcall(function() getfenv(1).debug = d end)
     if type(g) == "table" then g.debug = d end
+    -- getfenv/setfenv over the real Closure env table (struct ops ge/se), gated
+    do
+        local realgetfenv, realsetfenv = getfenv, setfenv
+        if on() then
+            local gf = function(f)
+                if type(f) == "function" then return raw("ge", f, nil, nil, nil) end
+                return realgetfenv(f)
+            end
+            local sf = function(f, t)
+                if type(f) == "function" and type(t) == "table" then
+                    return raw("se", f, t, nil, nil)
+                end
+                return realsetfenv(f, t)
+            end
+            rawset(_G, "getfenv", gf)
+            if type(g) == "table" then pcall(function() g.getfenv = gf end) end
+            if type(realsetfenv) == "function" then
+                rawset(_G, "setfenv", sf)
+                if type(g) == "table" then pcall(function() g.setfenv = sf end) end
+            end
+        end
+    end
     rawset(_G, "getupvalue", d.getupvalue)
     rawset(_G, "getupvalues", d.getupvalues)
     rawset(_G, "setupvalue", d.setupvalue)

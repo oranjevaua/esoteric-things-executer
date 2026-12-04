@@ -1564,6 +1564,31 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
             DBG_PUSHNIL();
         }
     }
+    else if (strcmp(op, "ge") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* env = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 0x10) : 0;
+        if (env && page_is_mapped(env))
+        {
+            *(void**)(base + n * DBG_TV) = env;
+            *(int*)(base + n * DBG_TV + 12) = 6; /* TValue tag: table */
+            n++;
+        }
+        else
+            DBG_PUSHNIL();
+    }
+    else if (strcmp(op, "se") == 0)
+    {
+        void* cl = *(void**)obj;
+        void* nt = *(void**)aslot; /* setfenv(f,t): obj=f, aslot=t */
+        if (cl && page_is_mapped(cl) && nt && page_is_mapped(nt))
+        {
+            *(void**)((char*)cl + 0x10) = nt; /* Closure env @0x10 */
+            DBG_PUSH(obj);
+        }
+        else
+            DBG_PUSHNIL();
+    }
     else
     {
         wieen_log("wieen: unknown debug op %s\n", op);
