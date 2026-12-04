@@ -1164,6 +1164,18 @@ do
     end
 end
 
+-- mirror every host-provided executor function onto the global table so that
+-- getgenv().name and _G.name resolve (scripts like Dunc Lab probe this way).
+do
+    if type(__wieen_env) == "table" then
+        for k, v in next, __wieen_env do
+            if type(k) == "string" and rawget(_G, k) == nil then
+                pcall(function() rawset(_G, k, v) end)
+            end
+        end
+    end
+end
+
 -- PHASE C: risk mode.  OFF by default.  Engine-level hooks that make the
 -- group-B UNC tests pass also widen the detection surface, so nothing that
 -- follows is active unless __WIEEN_RISK is true.  The flag lives on the
