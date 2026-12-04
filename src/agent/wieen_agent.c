@@ -1589,6 +1589,62 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         else
             DBG_PUSHNIL();
     }
+    else if (strcmp(op, "hf") == 0)
+    {
+        /* hookfunction(old,new): redirect old's closure to run new's prototype
+         * with new's upvalues (proven primitives: Proto*@cl+0x18, inline
+         * uprefs@cl+0x20). Requires old has >= new's nupvalues. */
+        void* oldcl = *(void**)obj;
+        void* newcl = *(void**)aslot;
+        if (oldcl && page_is_mapped(oldcl) && newcl && page_is_mapped(newcl))
+        {
+            void* oldp = *(void**)((char*)oldcl + 0x18);
+            void* newp = *(void**)((char*)newcl + 0x18);
+            if (oldp && page_is_mapped(oldp) && newp && page_is_mapped(newp))
+            {
+                int onups = *(unsigned char*)((char*)oldp + 7);
+                int nnups = *(unsigned char*)((char*)newp + 7);
+                if (onups >= nnups && nnups <= 60)
+                {
+                    if (nnups > 0)
+                        memcpy((char*)oldcl + 0x20, (char*)newcl + 0x20,
+                               nnups * DBG_TV);
+                    *(void**)((char*)oldcl + 0x18) = newp;
+                    wieen_log("wieen: hf %p <- %p (nups %d<=%d)\n", oldcl, newcl,
+                              nnups, onups);
+                    DBG_PUSH(obj);
+                }
+                else
+                {
+                    wieen_log("wieen: hf refused nups %d > %d\n", nnups, onups);
+                    DBG_PUSHNIL();
+                }
+            }
+            else
+                DBG_PUSHNIL();
+        }
+        else
+            DBG_PUSHNIL();
+    }
+    else if (strcmp(op, "objdump") == 0)
+    {
+        /* read-only: dump the first 0x100 bytes of the object behind obj so a
+         * signal/userdata layout can be inspected for getconnections RE. */
+        void* o = *(void**)obj;
+        int off;
+        if (o && page_is_mapped(o))
+        {
+            wieen_log("wieen: objdump obj=%p tag=%d\n", o, *(int*)(obj + 12));
+            for (off = 0; off <= 0x100; off += 8)
+            {
+                if (!page_is_mapped((char*)o + off))
+                    break;
+                wieen_log("wieen:   o+0x%x = %p\n", off,
+                          *(void**)((char*)o + off));
+            }
+        }
+        DBG_PUSHNUM(1);
+    }
     else
     {
         wieen_log("wieen: unknown debug op %s\n", op);

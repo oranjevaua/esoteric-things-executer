@@ -1271,8 +1271,29 @@ do
         for i = 1, c do out[i] = raw("gp", f, i, nil, function() end) end
         return out
     end
+    d._objdump = function(o) return raw("objdump", o, nil, nil, nil) end
+    d.hookfunction = function(old, new)
+        if type(old) ~= "function" or type(new) ~= "function" then return old end
+        if type(iscclosure) == "function" and (iscclosure(old) or iscclosure(new)) then return old end
+        if not on() then return old end
+        raw("hf", old, new)
+        return old
+    end
     rawset(_G, "debug", d)
+    rawset(_G, "hookfunction", d.hookfunction)
+    rawset(_G, "replaceclosure", function(f, g)
+        if type(g) == "function" then d.hookfunction(f, g) end
+        return f
+    end)
+    if type(g) == "table" then pcall(function() g.hookfunction = d.hookfunction end) end
     pcall(function() getfenv(1).debug = d end)
+    pcall(function() getfenv(1).hookfunction = d.hookfunction end)
+    pcall(function()
+        getfenv(1).replaceclosure = function(f, gg)
+            if type(gg) == "function" then d.hookfunction(f, gg) end
+            return f
+        end
+    end)
     if type(g) == "table" then g.debug = d end
     -- getfenv/setfenv over the real Closure env table (struct ops ge/se), gated
     do
