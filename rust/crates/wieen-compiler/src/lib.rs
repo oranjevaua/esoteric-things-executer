@@ -289,13 +289,17 @@ pub fn compile_via_tool(
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
 
     let mut child = cmd.spawn().map_err(|e| format!("cannot run the compiler: {e}"))?;
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(source.as_bytes())
-        .map_err(|e| format!("cannot feed the compiler: {e}"))?;
+    // Feed stdin from a separate thread. Writing the whole source before
+    // draining stdout deadlocks on large inputs: the child fills the 64 KiB
+    // stdout pipe (compiled bytecode) and blocks while we are still blocked
+    // writing stdin. The thread lets wait_with_output() drain both pipes.
+    let mut stdin = child.stdin.take().unwrap();
+    let src = source.to_owned();
+    let writer = std::thread::spawn(move || {
+        let _ = stdin.write_all(src.as_bytes());
+    });
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    let _ = writer.join();
     let _ = std::fs::remove_file(&pre);
 
     if !out.status.success() || out.stdout.is_empty() {
