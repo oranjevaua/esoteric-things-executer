@@ -851,7 +851,7 @@ end
 local __clonerefs = setmetatable({}, {__mode = "k"})
 local function __wieen_unwrap(x) return __clonerefs[x] or x end
 cloneref = function(ref)
-    if type(ref) ~= "table" and type(ref) ~= "userdata" then return ref end
+    if type(ref) ~= "table" then return ref end
     local proxy = setmetatable({}, {
         __index = function(_, k) return ref[k] end,
         __newindex = function(_, k, v) ref[k] = v end,
