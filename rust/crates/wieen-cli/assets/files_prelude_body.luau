@@ -813,6 +813,18 @@ getrunningscripts = function()
         local kids = holder:GetDescendants()
         for i = 1, #kids do take(kids[i]) end
     end
+    -- also pick up enabled Script/LocalScript anywhere in the tree
+    local ok2, descs = pcall(function() return game:GetDescendants() end)
+    if ok2 and descs then
+        for i = 1, #descs do
+            local o = descs[i]
+            if typeof(o) == "Instance"
+               and (o:IsA("LocalScript")
+                    or (o:IsA("Script") and o.Enabled)) then
+                take(o)
+            end
+        end
+    end
     return list
 end
 getscripts = getrunningscripts
@@ -885,7 +897,22 @@ getnilinstances = function()
     end
     return __nilcache
 end
-getloadedmodules = getloadedmodules or function() return {} end
+getloadedmodules = getloadedmodules or function()
+    -- no engine hook: report the ModuleScripts that currently exist in the tree
+    local list = {}
+    local seen = {}
+    local ok, descs = pcall(function() return game:GetDescendants() end)
+    if ok and descs then
+        for i = 1, #descs do
+            local o = descs[i]
+            if typeof(o) == "Instance" and o:IsA("ModuleScript") and not seen[o] then
+                seen[o] = true
+                list[#list + 1] = o
+            end
+        end
+    end
+    return list
+end
 getcallingscript = getcallingscript or function() return nil end
 
 -- scripting permission: the client exposes no per-property lock, so this is a
