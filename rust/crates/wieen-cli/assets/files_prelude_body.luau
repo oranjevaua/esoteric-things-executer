@@ -206,11 +206,24 @@ isreadonly = function(t)
     return not ok
 end
 
+-- capture the REAL debug once per VM. This VM persists across injections, and a
+-- prior injection already swapped _G.debug for our shim, so on later runs the
+-- global `debug` is ours; store the pristine one on the very first run.
+if type(rawget(_G, "__wieen_real_debug")) ~= "table" then
+    pcall(function() rawset(_G, "__wieen_real_debug", debug) end)
+end
+local __real_debug = rawget(_G, "__wieen_real_debug")
+if type(__real_debug) ~= "table" then __real_debug = debug end
 local function __is_c_function(f)
     if type(f) ~= "function" then return nil end
-    local ok, source = pcall(debug.info, f, "s")
-    if not ok then return nil end
-    return source == "[C]"
+    local ok, source = pcall(__real_debug.info, f, "s")
+    if ok and source == "[C]" then return true end
+    -- Roblox builtins (print/warn/...) may not report "[C]"; C functions carry
+    -- no line information, so linedefined == -1 identifies them reliably.
+    local ok2, line = pcall(__real_debug.info, f, "l")
+    if ok2 and line == -1 then return true end
+    if ok then return false end
+    return nil
 end
 local __c_closures = setmetatable({}, {__mode = "k"})
 iscclosure = function(f)
@@ -234,6 +247,28 @@ clonefunction = function(f)
     if type(f) ~= "function" then return f end
     return function(...)
         return f(...)
+    end
+end
+-- publish the real closure predicates immediately so the later __wieen_env
+-- mirror cannot install a stub over getgenv().iscclosure et al.
+rawset(_G, "iscclosure", iscclosure)
+rawset(_G, "islclosure", islclosure)
+rawset(_G, "newcclosure", newcclosure)
+rawset(_G, "clonefunction", clonefunction)
+-- ensure getgenv()/_G expose the REAL closure helpers, not a __wieen_env stub
+do
+    rawset(_G, "iscclosure", iscclosure)
+    rawset(_G, "islclosure", islclosure)
+    rawset(_G, "newcclosure", newcclosure)
+    rawset(_G, "clonefunction", clonefunction)
+    local gg = (type(getgenv) == "function") and getgenv() or _G
+    if type(gg) == "table" then
+        pcall(function()
+            gg.iscclosure = iscclosure
+            gg.islclosure = islclosure
+            gg.newcclosure = newcclosure
+            gg.clonefunction = clonefunction
+        end)
     end
 end
 
@@ -978,8 +1013,13 @@ end
 firetouchinterest = firetouchinterest or function() return end
 
 -- metamethod / closure internals: not reachable without native access
-getrawmetatable = getrawmetatable or function(obj)
+getrawmetatable = function(obj)
     if type(obj) ~= "table" then return nil end
+    -- bypass a locked __metatable when the engine exposes debug.getmetatable
+    if type(debug) == "table" and type(debug.getmetatable) == "function" then
+        local ok, mt = pcall(debug.getmetatable, obj)
+        if ok and mt ~= nil then return mt end
+    end
     local ok, mt = pcall(getmetatable, obj)
     if ok then return mt end
     return nil
@@ -1157,7 +1197,7 @@ do
         if type(__wieen_env) == "table" then v = rawget(__wieen_env, n) end
         if v == nil then v = rawget(_G, n) end
         if v == nil and type(env) == "table" then v = rawget(env, n) end
-        if v ~= nil then
+        if v ~= nil and rawget(_G, n) == nil then
             rawset(_G, n, v)
             if type(env) == "table" and env ~= _G then env[n] = v end
         end
@@ -1337,6 +1377,11 @@ do
         raw("hf", old, new)
         return old
     end
+    d._realdbg = function(f, w)
+        local ok, r = pcall(__real_debug.info, f, w or "s")
+        if ok then return r end
+        return nil
+    end
     rawset(_G, "debug", d)
     rawset(_G, "hookfunction", d.hookfunction)
     rawset(_G, "replaceclosure", function(f, g)
@@ -1383,4 +1428,26 @@ do
     rawset(_G, "getprotos", d.getprotos)
     rawset(_G, "getstack", d.getstack)
     rawset(_G, "setstack", d.setstack)
+end
+
+-- mark standard C builtins as C closures so iscclosure(print) == true (fairsunc/UNC)
+do
+    local builtins = {
+        "print", "warn", "error", "assert", "pcall", "xpcall", "select",
+        "next", "pairs", "ipairs", "tostring", "tonumber", "type", "typeof",
+        "rawget", "rawset", "rawlen", "rawequal", "setmetatable", "getmetatable",
+        "unpack", "require", "collectgarbage", "newproxy",
+    }
+    local sources = { _G }
+    if type(__wieen_env) == "table" then sources[#sources + 1] = __wieen_env end
+    if type(getfenv) == "function" then
+        local ok, senv = pcall(getfenv, 1)
+        if ok and type(senv) == "table" then sources[#sources + 1] = senv end
+    end
+    for _, n in ipairs(builtins) do
+        for _, src in ipairs(sources) do
+            local f = rawget(src, n)
+            if type(f) == "function" then __c_closures[f] = true end
+        end
+    end
 end
