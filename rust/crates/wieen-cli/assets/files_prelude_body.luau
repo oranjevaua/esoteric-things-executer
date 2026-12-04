@@ -984,9 +984,19 @@ getrawmetatable = getrawmetatable or function(obj)
     if ok then return mt end
     return nil
 end
-setreadonly = setreadonly or function(t) return t end
-make_writeable = make_writeable or function(t) return t end
-makereadonly = makereadonly or function(t) return t end
+-- Luau can freeze a table (irreversible): real setreadonly/makereadonly.
+-- make_writeable cannot unfreeze (no engine unfreeze exists) -> no-op.
+setreadonly = function(t, ro)
+    if type(t) == "table" and ro ~= false and type(table) == "table" and table.freeze then
+        pcall(table.freeze, t)
+    end
+    return t
+end
+make_writeable = function(t) return t end
+makereadonly = function(t)
+    if type(t) == "table" and type(table) == "table" and table.freeze then pcall(table.freeze, t) end
+    return t
+end
 setnamecallmethod = setnamecallmethod or function() end
 getnamecallmethod = getnamecallmethod or function() return nil end
 getconnections = getconnections or function() return {} end
@@ -1013,7 +1023,24 @@ end
 -- hooks: we cannot patch engine closures from Lua, but callers keep the
 -- returned value as their "old function", so hand the original back
 hookfunction = hookfunction or function(old) return old end
-hookmetamethod = hookmetamethod or function(_obj, _method, fn) return fn end
+-- real hookmetamethod for Lua tables: grab the real metatable, swap the
+-- metamethod function for a wrapper that routes through `fn`, return `old`.
+-- Instances / locked metatables (__metatable set) cannot be patched -> return fn.
+hookmetamethod = function(obj, method, fn)
+    if type(fn) ~= "function" or type(method) ~= "string" then return fn end
+    local mt = nil
+    if type(obj) == "table" then
+        local ok, m = pcall(getmetatable, obj)
+        if ok and type(m) == "table" then mt = m end
+    end
+    if not mt then return fn end
+    local old
+    local okr = pcall(function() old = rawget(mt, method) end)
+    if not okr or type(old) ~= "function" then return fn end
+    local okw = pcall(rawset, mt, method, function(...) return fn(...) end)
+    if not okw then return fn end
+    return old
+end
 
 -- hidden properties (best effort; second return says "not good enough to restore")
 gethiddenproperty = gethiddenproperty or function(obj, prop)
