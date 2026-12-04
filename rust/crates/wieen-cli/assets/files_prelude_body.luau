@@ -1400,6 +1400,7 @@ do
     d._pdump = function(f) return raw("pdump", f, nil, nil, nil) end
     d._tdump = function(o) return raw("tdump", o, nil, nil, nil) end
     d._tm = function(o) return raw("tm", o, nil, nil, nil) end
+    d._sigdump = function(o, f) return raw("sigdump", o, f, nil, nil) end
     d._sro = function(t, ro) return raw("sro", t, ro, nil, nil) end
     d._iro = function(t) return raw("iro", t, nil, nil, nil) end
     d.hookfunction = function(old, new)

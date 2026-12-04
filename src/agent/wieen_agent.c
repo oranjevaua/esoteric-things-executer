@@ -1804,6 +1804,41 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         else
             DBG_PUSHNIL();
     }
+    else if (strcmp(op, "sigdump") == 0)
+    {
+        /* read-only recon for getconnections: obj = event signal (userdata),
+         * aslot = a connected function. Dump the signal's fields and scan one
+         * level of pointers for the function's closure pointer, to locate the
+         * RBXScriptSignal connection list. */
+        refresh_maps();
+        void* sg = *(void**)obj;
+        long long fn = (long long)(*(void**)aslot);
+        wieen_log("wieen: sigdump sig=%p fn=%p\n", sg, (void*)fn);
+        if (sg && page_is_mapped(sg))
+        {
+            int off;
+            for (off = 0; off <= 0x300; off += 8)
+            {
+                if (!page_is_mapped((char*)sg + off)) break;
+                unsigned long long q = *(unsigned long long*)((char*)sg + off);
+                wieen_log("wieen:   s+0x%x = %016llx%s\n", off, q,
+                          ((long long)q == fn) ? "  <== FN" : "");
+            }
+            for (off = 0; off <= 0x300; off += 8)
+            {
+                void* P = *(void**)((char*)sg + off);
+                int k, hit = 0;
+                if (!P || !page_is_mapped(P)) continue;
+                for (k = 0; k < 0x80; k++)
+                {
+                    if (!page_is_mapped((char*)P + k * 8)) break;
+                    if ((long long)(*(unsigned long long*)((char*)P + k * 8)) == fn) { hit = k + 1; break; }
+                }
+                if (hit) wieen_log("wieen:   ->s+0x%x [%p] has FN at +0x%x\n", off, P, (hit - 1) * 8);
+            }
+        }
+        DBG_PUSHNUM(1);
+    }
     else
     {
         wieen_log("wieen: unknown debug op %s\n", op);
