@@ -27,6 +27,7 @@ if not coroutine.isyieldable() then __wieen_ny = true; error(\"wieen-needs-yield
 return coroutine.yield(src)\n\
 end\n";
 
+#[allow(dead_code)]
 const K_LOADSTRING_DISPATCHER: &str = "local p = {...}\n\
 return function(...)\n \
 __wieen_stop = nil\n \

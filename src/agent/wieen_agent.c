@@ -342,9 +342,9 @@ static int looks_like_caps(unsigned long long v)
  */
 static volatile int g_guard_on;
 static unsigned long long* volatile g_guard_at;
-static unsigned long long g_guard_mask;
+static unsigned long long g_guard_mask __attribute__((unused));
 static void* volatile g_guard_lazy;
-static unsigned long long g_guard_lazy_val;
+static unsigned long long g_guard_lazy_val __attribute__((unused));
 
 /*
  * The engine recomputes its masks while a script runs.  The guard keeps
@@ -880,7 +880,7 @@ static int g_upval_layout = 1; /* 1 inline uprefs @ cl+0x20 */
  */
 static int g_top_off;      /* offset of lua_State::top, 0 = unknown */
 static int g_ci_off = 0x20; /* offset of lua_State::ci (client); calibrated keeps this */
-static int g_stack_off;    /* offset of lua_State::stack, 0 = unknown */
+static int g_stack_off __attribute__((unused)); /* reserved: lua_State::stack offset */
 static int g_tag_num = 3;  /* the TValue tag of a number (client fork) */
 static int g_tag_str = 5;  /* the TValue tag of a string */
 
@@ -1534,7 +1534,6 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
     {
         void* cl = *(void**)obj;
         void* pr = cl && page_is_mapped(cl) ? *(void**)((char*)cl + 24) : 0;
-        void** pp = pr && page_is_mapped(pr) ? *(void***)((char*)pr + 16) : 0;
         int cnt = pr && page_is_mapped(pr) ? *(int*)((char*)pr + 0xb4) : 0;
         if (cnt < 0 || cnt > 1024)
             cnt = 0;
@@ -2241,7 +2240,6 @@ static int run_one(void* parent, const unsigned char* chunk, size_t bclen,
              * the full set for the call and given back afterwards; an
              * empty WIEEN_CHECKERCAPS turns the lend off.
              */
-            void* chkobj = 0;
             const char* ckcaps = getenv("WIEEN_CHECKERCAPS");
             /*
              * The offsets of the fields of that object are not settled for
@@ -2274,7 +2272,6 @@ static int run_one(void* parent, const unsigned char* chunk, size_t bclen,
                 }
                 if (chkcount)
                 {
-                    chkobj = chkall[0];
                     pchk = (unsigned long long*)((char*)chkall[0] + 0x28);
                     savedchk = chksaved[0];
                 }
