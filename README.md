@@ -254,3 +254,35 @@ after `make deploy`.
 * `loadstring` chunks run in a sandbox of their own: they see our globals, but
   `Instance.new` inside one is refused (`lacking capability CreateInstances`).
   Lifting that is tracked in `roadmap.md`.
+
+## Rust host (esoteric-things-executer)
+
+The host half of Wieen (CLI + compiler + the marker loop) is being ported to
+Rust as a single small binary; the C agent (`src/agent/wieen_agent.c`) is
+unchanged and still does the injection.
+
+```
+cd rust && CARGO_TARGET_DIR=$PWD/target cargo build --release --offline
+./target/release/wieen 'return 6*7'                 # run a snippet
+./target/release/wieen run my_script.luau           # run a file
+```
+
+Status:
+- **Phase 0/1/2/3 — done.** `wieen-proto` (container v1 + socket frames + markers),
+  `wieen-compiler` (native `translate_opcodes` + `frame_parts`/`frame_loadstring`,
+  byte-identical to the C++ tool), `wieen-cli` end-to-end. Pure snippets compile
+  natively in-process (~60 ms, no per-exec C++ spawn); `game:HttpGet`/`HttpPost`
+  still go through the C++ tool because they need the Luau AST rewrite.
+- **Phase A — done (0 detection risk):** `cloneref`, `compareinstances`,
+  `isexecutorclosure`, `getinstances`, `getnilinstances`, `isreadonly`,
+  `isscriptable`/`setscriptable`, `crypt.generatebytes`/`generatekey`/`decrypt`,
+  plus `base64`/`console*`/thread aliases. In-game UNC ~ 44/80 (~55%), up from
+  38/80 (~47%); Infinite Yield loads (`ok=true`, GUI/Cmdbar built, no crash).
+- **Phase C — risk mode, default OFF.** Group-B engine functions
+  (`debug.*`, `hookfunction`, `getrawmetatable`, `getgc`, `getconnections`,
+  `decompile`, ...) cannot be done in pure Lua — the client's `debug` table is
+  frozen and the engine half does not exist in the sandbox. A `__WIEEN_RISK`
+  flag (persistent in `_G`, default `false`) scaffolds the switch; a real C1
+  needs hooks in the C agent (higher detection), so it stays opt-in only.
+
+See `docs/rust-port.md` for the full phase plan.
