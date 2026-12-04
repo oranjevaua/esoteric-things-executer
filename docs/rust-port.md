@@ -31,6 +31,8 @@
 >
 - **Фаза B — нативный `translate` по умолчанию: ГОТОВО**. `compile()` в `main.rs` использует нативный `compile_client` (wrap+luau_compile+translate+container в процессе) для чистых сниппетов; C++-тул — только для `game:HttpGet`/`HttpPost` (AST-rewrite), `keep_upstream` и >8МиБ (split). Спавн процесса на каждый exec убран: `return 6*7` -> 42 за ~60 мс round-trip, HttpGet всё так же через тул.
 
+- **Скорость — условный флеш: ГОТОВО**. `exec()` делает второй прогон (флеш файловых записей) только если скрипт может писать (`may_write`: токены writefile/appendfile/makefolder/delfile/delfolder/wax*/__wieen_fs). Read-only сниппет больше не платит второй resume-тик: ~66 мс -> ~32 мс round-trip (2x). Динамическая запись не теряется — её флешит prelude следующего exec.
+
 > Остаются фазы 2b (нативный rewrite_httpget/split — сейчас эти пути идут
 > через C++-инструмент), GUI и обновление README.
 

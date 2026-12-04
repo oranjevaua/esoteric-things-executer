@@ -940,12 +940,30 @@ const COMPILED: &[u8] = wieen_proto::marker::COMPILED;
 
 // ------------------------------------------------------------------ exec
 
+/// Whether a script can queue workspace writes (so it needs an immediate
+/// flush). A script that cannot write — the common case — skips the second
+/// run and its writes, if any were queued by a dynamic name, are flushed by
+/// the prelude of the next exec instead. This picks the token from the
+/// script's own text, not from the prelude (the prelude always names them).
+fn may_write(source: &str) -> bool {
+    const TOKENS: &[&str] = &[
+        "writefile", "appendfile", "makefolder", "delfile", "delfolder",
+        "waxwrite", "waxappend", "waxmakefolder", "waxdelfile", "waxdelfolder",
+        "__wieen_fs", "__fs.writes",
+    ];
+    TOKENS.iter().any(|t| source.contains(t))
+}
+
 fn exec(source: &str) -> Result<String, String> {
     let full = format!("{}{}", BOOTSTRAP, source);
     let code = compile(&full, &files_prelude(), &plain_opts())?;
     let result = run(&code)?;
-    // the writes of a script are flushed by the next chunk
-    let _ = run(&compile("return 1", &files_prelude(), &plain_opts()).unwrap_or_default());
+    // Only a script that can write needs the extra run that flushes now; a
+    // read-only script pays no second resume tick. A dynamic write is not
+    // lost: the prelude of the next exec flushes whatever is still queued.
+    if may_write(source) {
+        let _ = run(&compile("return 1", &files_prelude(), &plain_opts()).unwrap_or_default());
+    }
     Ok(result)
 }
 
