@@ -136,7 +136,11 @@ if type(getfenv) == "function" then
     local __ok, __e = pcall(getfenv, 1)
     if __ok and type(__e) == "table" then __wieen_env = __e end
 end
-getgenv = function() return __wieen_env end
+-- getgenv returns the persistent client global (_G), not the per-chunk env:
+-- a script that sets getgenv().X must keep it across execs.  _G is the table
+-- the client shares (IY itself reads _G.IY_DEBUG from it), so IY_LOADED and
+-- similar flags stay visible to later chunks.
+getgenv = function() return _G end
 
 -- The loadstring of the client is disabled: the agent compiles the
 -- source itself.  The global gives the text to it and takes the function
@@ -1088,4 +1092,16 @@ do
             if type(env) == "table" and env ~= _G then env[n] = v end
         end
     end
+end
+
+-- PHASE C: risk mode.  OFF by default.  Engine-level hooks that make the
+-- group-B UNC tests pass also widen the detection surface, so nothing that
+-- follows is active unless __WIEEN_RISK is true.  The flag lives on the
+-- persistent client global _G (getgenv() now returns _G), so a script sets
+-- it once: getgenv().__WIEEN_RISK = true
+__WIEEN_RISK = __WIEEN_RISK or false
+do
+    rawset(_G, "__WIEEN_RISK", __WIEEN_RISK)
+    local env = (type(getgenv) == "function" and getgenv()) or _G
+    if type(env) == "table" then env.__WIEEN_RISK = __WIEEN_RISK end
 end

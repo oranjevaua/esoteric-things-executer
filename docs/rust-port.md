@@ -204,3 +204,29 @@ rust/
 cd rust && cargo build --offline
 ./target/debug/wieen-compile-poc
 ```
+
+## 8. Фаза C — risk mode (в работе)
+
+Флаг: `getgenv().__WIEEN_RISK` (по умолчанию **false**). Пока false — поведение
+не меняется, детект-риск 0. Группа B UNC-тестов (`cache.*`, `debug.*`,
+`hookfunction`/`hookmetamethod`, `getrawmetatable`/`setrawmetatable`/`setreadonly`,
+`getgc`/`getreg`, `getconnections`, `getscriptbytecode`/`closure`/`hash`,
+`decompile`, `getnamecallmethod`, `gethidden/sethiddenproperty`,
+`getrender/setrenderproperty`, `getloadedmodules`, `getrenv`, `WebSocket.connect`,
+`getcallbackvalue`, `crypt.encrypt`/`hash`) **невозможно** пройти на чистом Lua —
+нужны движковые хуки в C-агенте, а это ровно то, что повышает палево. Поэтому —
+только за флагом, выключенным по умолчанию.
+
+Этапы C (каждый — отдельно, за флагом, с in-game проверкой + signal11=0):
+- **C1 `debug.*`**: `lua_getinfo`/`lua_getlocal`/`lua_getupvalue`/`lua_getstack`/
+  `lua_getproto` через agent (`luau_symbols.h`).
+- **C2 `getgc`/`getreg`/`getrenv`**: обход global_State GC-объектов и registry.
+- **C3 `getrawmetatable`/`setrawmetatable`/`setreadonly`**: чтение `Table->metatable`
+  напрямую (в обход `__metatable`), снятие/установка readonly-флага.
+- **C4 `hookfunction`/`hookmetamethod`/`newcclosure`**: патч C-замыканий и
+  `__namecall`/метаметодов на уровне agent (это самый «палевный» этап).
+- **C5 `getscriptbytecode`/`decompile`/`getscripthash`/`getconnections`/
+  `getcallbackvalue`/`gethiddenproperty`/`getrenderproperty`/`WebSocket.connect`**:
+  самые глубокие, по остаточному принципу.
+
+Риск: C1–C2 умеренный, C3–C4 высокий, C5 очень высокий. По умолчанию всё OFF.
