@@ -4260,8 +4260,29 @@ static void install_crash_handler(void)
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_sigaction = wieen_crash;
-    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+    sa.sa_flags = SA_SIGINFO | SA_NODEFER | SA_ONSTACK;
     sigemptyset(&sa.sa_mask);
+
+    /*
+     * A fault caused by a blown stack -- deep recursion in the client or in
+     * a script -- cannot be handled on that same stack: the handler would
+     * fault again and the process would die before anything is logged.
+     * Give the handler its own stack so such a fault is still reported.
+     */
+    {
+        static char altstack[65536];
+        static int altstack_set;
+        if (!altstack_set)
+        {
+            stack_t ss;
+            memset(&ss, 0, sizeof(ss));
+            ss.ss_sp = altstack;
+            ss.ss_size = sizeof(altstack);
+            ss.ss_flags = 0;
+            if (sigaltstack(&ss, NULL) == 0)
+                altstack_set = 1;
+        }
+    }
 
     for (int i = 0; i < WIEEN_FAULTS; i++)
         sigaction(g_fault_signal[i], &sa, &g_old_action[i]);
