@@ -4300,12 +4300,30 @@ static void install_crash_handler(void)
  */
 static unsigned long long hash_image(unsigned long base, unsigned long size)
 {
+    /*
+     * The image is not one contiguous readable blob (see the note on
+     * executable_mappings_of): read-only headers, guard pages and
+     * mprotect()ed regions sit between the mapped parts.  Hashing p[i]
+     * straight across the whole span faults on the first hole, so walk
+     * page by page and skip anything page_is_mapped() rejects.  Skipping
+     * is deterministic for a given build, which is all a fingerprint needs.
+     */
     unsigned long long h = 1469598103934665603ULL;
     const unsigned char* p = (const unsigned char*)base;
-    for (unsigned long i = 0; i < size; i++)
+    unsigned long end = base + size;
+    unsigned long page;
+    for (page = base & ~(unsigned long)0xFFF; page < end; page += 0x1000)
     {
-        h ^= p[i];
-        h *= 1099511628211ULL;
+        unsigned long from = page > base ? page : base;
+        unsigned long to = page + 0x1000 < end ? page + 0x1000 : end;
+        unsigned long i;
+        if (!page_is_mapped((void*)page))
+            continue;
+        for (i = from; i < to; i++)
+        {
+            h ^= p[i - base];
+            h *= 1099511628211ULL;
+        }
     }
     return h;
 }
