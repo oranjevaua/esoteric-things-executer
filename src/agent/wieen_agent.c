@@ -1879,8 +1879,11 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
             {
                 if (!page_touch((char*)sg + off)) break;
                 unsigned long long q = *(unsigned long long*)((char*)sg + off);
-                wieen_log("wieen:   s+0x%x = %016llx%s\n", off, q,
-                          ((long long)q == fn) ? "  <== FN" : "");
+                const char* tag = "";
+                if ((long long)q == fn) tag = "  <== FN";
+                else if (q > 0 && q < 0x1000000ULL) tag = "  INT?";
+                else if (q && page_touch((void*)q) && ((unsigned char*)q)[1] == 0x06) tag = "  TBL";
+                wieen_log("wieen:   s+0x%x = %016llx%s\n", off, q, tag);
             }
             for (off = 0; off <= 0x300; off += 8)
             {
