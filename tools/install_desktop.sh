@@ -23,8 +23,8 @@ Comment=Inject Luau into Roblox (via Sober)
 Exec=env WIEEN_REPO=$here $bin
 Icon=$icon
 Terminal=false
-Categories=Game;Utility;Development;
-Keywords=roblox;luau;executor;injector;wieen;
+Categories=Game;
+Keywords=roblox;luau;executor;injector;
 StartupNotify=true
 EOF
 
