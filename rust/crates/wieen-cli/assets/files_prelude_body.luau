@@ -692,6 +692,10 @@ end
 getrenderproperty = function(object, key)
     return object[key]
 end
+setrenderproperty = function(object, key, value)
+    local ok = pcall(function() object[key] = value end)
+    return ok
+end
 cleardrawcache = function()
     local objects = {}
     for object in pairs(__draw_objects) do
@@ -1241,6 +1245,23 @@ do
                 pcall(function() rawset(_G, k, v) end)
             end
         end
+    end
+end
+
+-- Drawing API: the host exposes `Drawing` as a boolean flag and may leave stale
+-- stubs for isrenderobj/getrenderproperty on _G.  Our real table-backed
+-- implementations must win, so force them onto _G (overwrite, not skip).
+do
+    local src_env = (type(__wieen_env) == "table") and __wieen_env or nil
+    local dtbl = src_env and rawget(src_env, "Drawing") or Drawing
+    if type(dtbl) == "table" then
+        pcall(function() rawset(_G, "Drawing", dtbl) end)
+        local ge = (type(getgenv) == "function" and getgenv()) or _G
+        if type(ge) == "table" and ge ~= _G then pcall(function() ge.Drawing = dtbl end) end
+    end
+    for _, n in ipairs({ "isrenderobj", "getrenderproperty", "setrenderproperty", "cleardrawcache" }) do
+        local v = src_env and rawget(src_env, n) or rawget(_G, n)
+        if type(v) == "function" then pcall(function() rawset(_G, n, v) end) end
     end
 end
 
