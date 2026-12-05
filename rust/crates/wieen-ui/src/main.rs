@@ -29,12 +29,19 @@ fn repo() -> PathBuf {
 }
 
 fn cli_bin() -> PathBuf { repo().join("rust/target/release/wieen") }
-fn launch_py() -> PathBuf { repo().join("src/cli/wieen.py") }
+
+fn wieen_dir() -> PathBuf {
+    let home = std::env::var("HOME").unwrap_or_default();
+    PathBuf::from(home).join(".var/app/org.vinegarhq.Sober/data/wieen")
+}
+
+fn agent_path() -> PathBuf { wieen_dir().join("wieen_agent.so") }
+
+const APP_ID: &str = "org.vinegarhq.Sober";
 
 fn socket_path() -> PathBuf {
     if let Ok(p) = std::env::var("WIEEN_SOCKET") { return PathBuf::from(p); }
-    let home = std::env::var("HOME").unwrap_or_default();
-    PathBuf::from(home).join(".var/app/org.vinegarhq.Sober/data/wieen/wieen.sock")
+    wieen_dir().join("wieen.sock")
 }
 
 type ExecResult = Result<String, String>;
@@ -42,6 +49,7 @@ type ExecResult = Result<String, String>;
 struct App {
     code: String,
     current: String,
+    current_path: Option<PathBuf>,
     log: Vec<(egui::Color32, String)>,
     busy: bool,
     rx: Option<Receiver<ExecResult>>,
@@ -52,12 +60,15 @@ impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         style(&cc.egui_ctx);
         let scripts = collect_scripts();
-        let code = scripts.first()
+        let first = scripts.first().cloned();
+        let code = first.as_ref()
             .and_then(|(_, p)| std::fs::read_to_string(p).ok())
             .unwrap_or_else(|| "-- wieen\nprint(\"hello from\", game.PlaceId)\n".to_string());
         Self {
             code,
-            current: "untitled.luau".into(),
+            current: first.as_ref().map(|(_, p)| p.file_name().unwrap().to_string_lossy().to_string())
+                .unwrap_or_else(|| "untitled.luau".into()),
+            current_path: first.map(|(_, p)| p),
             log: vec![(FAINT, "система готова".into())],
             busy: false,
             rx: None,
@@ -99,10 +110,33 @@ impl App {
     }
 
     fn launch(&mut self) {
-        let py = launch_py();
-        match Command::new("python3").arg(&py).arg("launch").spawn() {
+        if !agent_path().exists() {
+            self.say(ERR, "агент не установлен (make deploy)");
+            return;
+        }
+        let mut cmd = Command::new("flatpak");
+        cmd.arg("run");
+        for (k, v) in std::env::vars() {
+            if k.starts_with("WIEEN_") && k != "WIEEN_SOCKET" {
+                cmd.arg(format!("--env={k}={v}"));
+            }
+        }
+        cmd.arg(APP_ID);
+        match cmd.spawn() {
             Ok(_) => self.say(DIM, "запуск Sober…"),
-            Err(e) => self.say(ERR, format!("не запустить launch: {e}")),
+            Err(e) => self.say(ERR, format!("не запустить flatpak: {e}")),
+        }
+    }
+
+    fn save(&mut self) {
+        let path = self.current_path.clone()
+            .unwrap_or_else(|| repo().join("examples").join(&self.current));
+        match std::fs::write(&path, &self.code) {
+            Ok(_) => {
+                self.current_path = Some(path.clone());
+                self.say(OK, format!("+ сохранён {}", path.display()));
+            }
+            Err(e) => self.say(ERR, format!("не сохранить: {e}")),
         }
     }
 
@@ -166,6 +200,11 @@ impl eframe::App for App {
         self.poll(ctx);
 
         let attached = socket_path().exists();
+        if ctx.input(|i| i.key_pressed(egui::Key::Enter) && (i.modifiers.command || i.modifiers.ctrl))
+            && !self.busy && attached
+        {
+            self.execute();
+        }
 
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(4.0);
@@ -186,7 +225,7 @@ impl eframe::App for App {
             ui.add_space(4.0);
         });
 
-        egui::SidePanel::right("scripts").exact_width(224.0).show(ctx, |ui| {
+        egui::SidePanel::right("scripts").default_width(224.0).resizable(true).min_width(160.0).show(ctx, |ui| {
             ui.add_space(6.0);
             ui.label(egui::RichText::new("СКРИПТЫ").size(11.0).color(FAINT));
             ui.add_space(4.0);
@@ -198,7 +237,12 @@ impl eframe::App for App {
                             .fill(PANEL)).clicked()
                     {
                         match std::fs::read_to_string(&path) {
-                            Ok(t) => { self.code = t; self.current = path.file_name().unwrap().to_string_lossy().to_string(); self.say(DIM, format!("+ загружен {name}")); }
+                            Ok(t) => {
+                                self.code = t;
+                                self.current_path = Some(path.clone());
+                                self.current = path.file_name().unwrap().to_string_lossy().to_string();
+                                self.say(DIM, format!("+ загружен {name}"));
+                            }
                             Err(e) => self.say(ERR, format!("не читается {name}: {e}")),
                         }
                     }
@@ -240,6 +284,9 @@ impl eframe::App for App {
                     let ex = egui::Button::new(egui::RichText::new("EXECUTE").strong().color(egui::Color32::WHITE))
                         .fill(ACCENT);
                     if ui.add_enabled(!self.busy && attached, ex).clicked() { self.execute(); }
+                    if ui.add(egui::Button::new(egui::RichText::new("SAVE").color(TEXT)).fill(PANEL)).clicked() {
+                        self.save();
+                    }
                     if ui.add(egui::Button::new(egui::RichText::new("LAUNCH").color(TEXT)).fill(PANEL)).clicked() {
                         self.launch();
                     }
