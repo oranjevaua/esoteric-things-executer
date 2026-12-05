@@ -339,6 +339,46 @@ static int page_touch(const void* p)
     return mincore((void*)page, 0x1000, vec) == 0;
 }
 
+/* Bounded DFS over pointer fields looking for a target closure pointer.
+ * Used by sigdump to locate where a connected handler hides in the
+ * RBXScriptSignal graph.  Matches exact and low-3-bits-masked values and
+ * prints the offset path.  A shared node budget prevents runaway scans. */
+static long sig_scan_budget = 0;
+static int  sig_scan_hits = 0;
+static void sig_scan_rec(const void* node, unsigned long long target,
+                         int depth, unsigned long long* path, int plen)
+{
+    int k;
+    unsigned long long tmask = target & ~0x7ULL;
+    if (depth <= 0 || sig_scan_budget <= 0) return;
+    if (!node || !page_touch(node)) return;
+    sig_scan_budget--;
+    for (k = 0; k < 0x100; k++)
+    {
+        unsigned long long q;
+        if (!page_touch((const char*)node + k * 8)) break;
+        q = *(unsigned long long*)((const char*)node + k * 8);
+        if (q == target || (q & ~0x7ULL) == tmask)
+        {
+            if (sig_scan_hits < 60)
+            {
+                int i;
+                char buf[256]; int bl = 0;
+                for (i = 0; i < plen && bl < 200; i++)
+                    bl += snprintf(buf + bl, sizeof(buf) - bl, "+0x%llx", path[i]);
+                wieen_log("wieen:   HIT%s node-off+0x%x = %016llx (d=%d %s)\n",
+                          buf, k * 8, q, depth, (q == target) ? "exact" : "masked");
+            }
+            sig_scan_hits++;
+        }
+        if (depth > 1 && q && (q >> 40) == 0x7f) /* canonical user-space pointer */
+        {
+            if (plen < 24) { path[plen] = (unsigned long long)k * 8;
+                sig_scan_rec((const void*)q, target, depth - 1, path, plen + 1); }
+        }
+    }
+}
+
 /*
  * A field is lent as a capability set only when it looks like one.  The
  * context and the thread keep other things at the same offsets, and a
@@ -1823,7 +1863,15 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         refresh_maps();
         void* sg = *(void**)obj;
         long long fn = (long long)(*(void**)aslot);
-        wieen_log("wieen: sigdump sig=%p fn=%p\n", sg, (void*)fn);
+        wieen_log("wieen: sigdump sig=%p fn=%p obj=%p aslot=%p\n", sg, (void*)fn, obj, aslot);
+        {
+            unsigned long pg = (unsigned long)sg & ~0xFFFUL;
+            unsigned char vec[1]; vec[0]=0;
+            errno = 0;
+            int mrc = mincore((void*)pg, 0x1000, vec);
+            wieen_log("wieen: sigdump diag is_mapped=%d touch=%d mincore=%d errno=%d resbit=%d pg=%p\n",
+                      page_is_mapped(sg), page_touch(sg), mrc, errno, (int)(vec[0]&1), (void*)pg);
+        }
         if (sg && page_touch(sg))
         {
             int off;
@@ -1845,6 +1893,13 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
                     if ((long long)(*(unsigned long long*)((char*)P + k * 8)) == fn) { hit = k + 1; break; }
                 }
                 if (hit) wieen_log("wieen:   ->s+0x%x [%p] has FN at +0x%x\n", off, P, (hit - 1) * 8);
+            }
+            {
+                unsigned long long path[24];
+                sig_scan_budget = 20000;
+                sig_scan_hits = 0;
+                sig_scan_rec(sg, (unsigned long long)fn, 3, path, 0);
+                wieen_log("wieen:   DFS done hits=%d budget_left=%ld\n", sig_scan_hits, sig_scan_budget);
             }
         }
         DBG_PUSHNUM(1);
