@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#1a1918" stroke="#3a352f" stroke-width="2"/>
+  <text x="64" y="58" font-family="Georgia, serif" font-size="46" fill="#d97757" text-anchor="middle">✻</text>
+  <text x="64" y="98" font-family="Georgia, serif" font-size="40" fill="#ede9e0" text-anchor="middle" letter-spacing="2">W</text>
+</svg>

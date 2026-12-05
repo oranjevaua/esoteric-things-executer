@@ -22,6 +22,22 @@ const OK: egui::Color32 = egui::Color32::from_rgb(0x9f, 0xd4, 0x9a);
 const ERR: egui::Color32 = egui::Color32::from_rgb(0xe0, 0x8a, 0x72);
 
 fn repo() -> PathBuf {
+    // Prefer an explicit override (used by the .desktop launcher), then the
+    // location of this binary: <repo>/rust/target/release/wieen-ui, and only
+    // then the build-time path.
+    if let Ok(p) = std::env::var("WIEEN_REPO") {
+        return PathBuf::from(p);
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(r) = exe.parent().and_then(|p| p.parent())
+            .and_then(|p| p.parent()).and_then(|p| p.parent())
+        {
+            let r = r.to_path_buf();
+            if r.join("examples").is_dir() || r.join("src/cli/wieen.py").exists() {
+                return r;
+            }
+        }
+    }
     // crates/wieen-ui -> crates -> rust -> repo root
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent().and_then(|p| p.parent()).and_then(|p| p.parent())
