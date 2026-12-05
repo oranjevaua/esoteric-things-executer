@@ -29,7 +29,7 @@ from PyQt6.QtCore import (QAbstractAnimation, QEasingCurve, QPoint, QPointF,
                           QProcess, QProcessEnvironment, QRectF,
                           QPropertyAnimation, QSize, Qt, QTimer, pyqtProperty,
                           pyqtSignal)
-from PyQt6.QtGui import (QColor, QFont, QFontDatabase, QIcon, QKeySequence,
+from PyQt6.QtGui import (QBrush, QColor, QFont, QFontDatabase, QIcon, QKeySequence,
                          QLinearGradient, QPainter, QPainterPath, QPalette,
                          QPen, QRadialGradient, QShortcut, QTextCharFormat,
                          QSyntaxHighlighter)
@@ -46,13 +46,14 @@ PY = sys.executable or "python3"
 
 # ------------------------------------------------------------------ theme
 
-BG        = "#070708"
-TEXT      = "#e7e7ec"
-DIM       = "#9a9aa4"
-FAINT     = "#5d5d68"
-WHITE     = "#fbfbfd"
-ERR       = "#e0928f"
-OK        = "#a8d3b6"
+BG        = "#141311"
+TEXT      = "#ede9e0"
+DIM       = "#b9ad9a"
+FAINT     = "#8f897d"
+WHITE     = "#f3efe6"
+ERR       = "#e08a72"
+OK        = "#9fd49a"
+ACCENT    = "#d97757"
 
 GLASS     = 9      # alpha of a panel's fill, out of 255
 GLASS_HI  = 15     # alpha of its hairline
@@ -203,21 +204,25 @@ class SoftButton(QPushButton):
         h = self._hover if enabled else 0.0
 
         if self.primary and enabled:
-            fill = QColor(WHITE)
-            fill.setAlpha(int(232 - 14 * h))
+            grad = QLinearGradient(r.topLeft(), r.bottomRight())
+            grad.setColorAt(0.0, QColor("#eda07f"))
+            grad.setColorAt(0.5, QColor("#d97757"))
+            grad.setColorAt(1.0, QColor("#a84f33"))
+            p.setBrush(QBrush(grad))
+            p.setPen(Qt.PenStyle.NoPen)
         else:
             fill = QColor(255, 255, 255, int(6 + 10 * h) if enabled else 3)
-        p.setBrush(fill)
-        p.setPen(QColor(255, 255, 255, int(18 + 26 * h) if enabled else 8))
+            p.setBrush(fill)
+            p.setPen(QColor(255, 255, 255, int(18 + 26 * h) if enabled else 8))
         p.drawRoundedRect(r, 9, 9)
 
-        if enabled and h > 0:
+        if enabled and h > 0 and not self.primary:
             p.setPen(QColor(255, 255, 255, int(30 * h)))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 8.5, 8.5)
 
         if self.primary and enabled:
-            p.setPen(QColor("#08080a"))
+            p.setPen(QColor("#ffffff"))
         elif enabled:
             p.setPen(QColor(DIM).lighter(int(100 + 40 * h)))
         else:
@@ -380,19 +385,19 @@ class Backdrop(QWidget):
         w, h = self.width(), self.height()
 
         base = QLinearGradient(0, 0, 0, h)
-        base.setColorAt(0.0, QColor("#0c0c10"))
-        base.setColorAt(0.55, QColor("#08080a"))
-        base.setColorAt(1.0, QColor("#050506"))
+        base.setColorAt(0.0, QColor("#1a1918"))
+        base.setColorAt(0.55, QColor("#131211"))
+        base.setColorAt(1.0, QColor("#0f0e0d"))
         p.fillRect(self.rect(), base)
 
-        bloom = QRadialGradient(w * 0.22, h * 0.10, w * 0.55)
-        bloom.setColorAt(0.0, QColor(120, 130, 165, 26))
-        bloom.setColorAt(0.55, QColor(90, 95, 120, 10))
+        bloom = QRadialGradient(w * 0.20, h * 0.0, w * 0.6)
+        bloom.setColorAt(0.0, QColor(74, 44, 32, 120))
+        bloom.setColorAt(0.55, QColor(60, 36, 26, 40))
         bloom.setColorAt(1.0, QColor(0, 0, 0, 0))
         p.fillRect(self.rect(), bloom)
 
         bloom2 = QRadialGradient(w * 0.92, h * 0.92, w * 0.5)
-        bloom2.setColorAt(0.0, QColor(60, 70, 90, 20))
+        bloom2.setColorAt(0.0, QColor(217, 119, 87, 26))
         bloom2.setColorAt(1.0, QColor(0, 0, 0, 0))
         p.fillRect(self.rect(), bloom2)
 
@@ -784,9 +789,14 @@ class Window(QMainWindow):
             logo.setPixmap(pic)
         lay.addWidget(logo)
 
+        star = QLabel("✻")
+        star.setFont(QFont("Georgia", 16))
+        star.setStyleSheet(f"color: {ACCENT};")
+        lay.addWidget(star)
+
         mark = QLabel("WIEEN")
-        mark.setFont(mono(13, QFont.Weight.DemiBold))
-        mark.setStyleSheet(f"color: {WHITE}; letter-spacing: 7px;")
+        mark.setFont(QFont("Georgia", 17))
+        mark.setStyleSheet(f"color: {WHITE}; letter-spacing: 8px;")
         lay.addWidget(mark)
 
         lay.addSpacing(6)
