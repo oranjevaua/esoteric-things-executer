@@ -36,7 +36,8 @@ from PyQt6.QtGui import (QBrush, QColor, QFont, QFontDatabase, QIcon, QKeySequen
 from PyQt6.QtWidgets import (QApplication, QFileDialog, QFrame,
                              QGraphicsBlurEffect, QGraphicsOpacityEffect,
                              QHBoxLayout, QLabel, QMainWindow,
-                             QPlainTextEdit, QPushButton, QStackedWidget,
+                             QPlainTextEdit, QProgressBar, QPushButton,
+                             QScrollArea, QStackedWidget,
                              QVBoxLayout, QWidget)
 
 REPO = Path(__file__).resolve().parents[2]
@@ -929,8 +930,13 @@ class Window(QMainWindow):
 
     def build_script_page(self) -> QWidget:
         card = GlassCard()
-        lay = QVBoxLayout(card)
-        lay.setContentsMargins(18, 14, 18, 16)
+        outer = QHBoxLayout(card)
+        outer.setContentsMargins(10, 10, 10, 12)
+        outer.setSpacing(10)
+
+        left = QWidget()
+        lay = QVBoxLayout(left)
+        lay.setContentsMargins(8, 4, 8, 4)
         lay.setSpacing(10)
 
         head = QHBoxLayout()
@@ -953,7 +959,7 @@ class Window(QMainWindow):
         self.momentum_button.clicked.connect(self.on_momentum)
         head.addWidget(self.momentum_button)
 
-        self.run_button = SoftButton("RUN", primary=True, icon="run")
+        self.run_button = SoftButton("EXECUTE", primary=True, icon="run")
         self.run_button.setToolTip("run the script in the game (ctrl+enter)")
         self.run_button.setEnabled(False)
         self.run_button.clicked.connect(self.on_run)
@@ -972,6 +978,17 @@ class Window(QMainWindow):
         self.editor.setPlaceholderText(
             '-- wieen\nprint("hello from", game.PlaceId)')
         lay.addWidget(self.editor, 3)
+
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(4)
+        self.progress.setStyleSheet(
+            "QProgressBar{background:rgba(255,255,255,6%);border:none;"
+            "border-radius:2px;}"
+            f"QProgressBar::chunk{{background:{ACCENT};border-radius:2px;}}")
+        lay.addWidget(self.progress)
 
         # The console is not a place you go to, it is the floor of the page:
         # the script above, whatever it printed below, both in sight at once.
@@ -995,7 +1012,67 @@ class Window(QMainWindow):
 
         self.console = Console()
         lay.addWidget(self.console, 2)
+
+        outer.addWidget(left, 1)
+        outer.addWidget(self.build_scripts_panel())
         return card
+
+    def build_scripts_panel(self) -> QWidget:
+        box = GlassCard()
+        box.setFixedWidth(224)
+        v = QVBoxLayout(box)
+        v.setContentsMargins(14, 14, 14, 14)
+        v.setSpacing(8)
+        title = QLabel("СКРИПТЫ")
+        title.setFont(mono(9))
+        title.setStyleSheet(f"color: {FAINT}; letter-spacing: 2px;")
+        v.addWidget(title)
+
+        holder = QWidget()
+        hv = QVBoxLayout(holder)
+        hv.setContentsMargins(0, 0, 0, 0)
+        hv.setSpacing(6)
+        for name, path in self._collect_scripts():
+            b = SoftButton(name)
+            b.setToolTip(str(path))
+            b.setMinimumHeight(30)
+            b.clicked.connect(
+                lambda _=False, p=path, n=name: self.load_script_file(p, n))
+            hv.addWidget(b)
+        hv.addStretch(1)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setStyleSheet("background: transparent;")
+        scroll.setWidget(holder)
+        v.addWidget(scroll, 1)
+        return box
+
+    def _collect_scripts(self) -> list[tuple[str, Path]]:
+        out: list[tuple[str, Path]] = []
+        seen = set()
+        for d in (REPO / "examples", REPO / "scripts"):
+            if not d.is_dir():
+                continue
+            for p in sorted(d.glob("*.lua*")):
+                if p.name in seen:
+                    continue
+                seen.add(p.name)
+                out.append((p.stem, p))
+        return out
+
+    def load_script_file(self, path: Path, name: str) -> None:
+        try:
+            self.editor.setPlainText(Path(path).read_text(errors="replace"))
+        except Exception as exc:  # noqa: BLE001
+            self.log(f"cannot read {name}: {exc}", ERR, "!")
+            return
+        self.file_label.setText(Path(path).name)
+        self.tabs.select(0)
+        self.log(f"loaded {name}", DIM, "+")
 
     def build_agent_page(self) -> QWidget:
         card = GlassCard()
@@ -1178,6 +1255,13 @@ class Window(QMainWindow):
         del text
         self.busy = busy
         self.start_pulse(busy)
+        if hasattr(self, "progress"):
+            if busy:
+                self.progress.setRange(0, 0)   # marquee while working
+            else:
+                self.progress.setRange(0, 100)
+                self.progress.setValue(100)
+                QTimer.singleShot(450, lambda: self.progress.setValue(0))
         self.set_state()
 
     # -- jobs
