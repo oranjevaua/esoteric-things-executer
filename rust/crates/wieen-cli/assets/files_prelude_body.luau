@@ -1071,7 +1071,90 @@ makereadonly = function(t)
 end
 setnamecallmethod = setnamecallmethod or function() end
 getnamecallmethod = getnamecallmethod or function() return nil end
-getconnections = getconnections or function() return {} end
+
+-- getconnections: the client cannot enumerate engine signal connections, so a
+-- BindableEvent created through Instance.new in THIS environment is returned as
+-- a thin FORWARDING wrapper that records Connect()ed handlers.  Connect/Fire/
+-- Once/Wait are proxied to the real signal, so behaviour is unchanged, and
+-- getconnections(signal) reports the recorded functions.  Pure Lua: no engine
+-- memory is touched, so it cannot crash the client.
+do
+    local reg = rawget(_G, "__wieen_conn_reg")
+    if type(reg) ~= "table" then
+        reg = setmetatable({}, {__mode = "k"})
+        rawset(_G, "__wieen_conn_reg", reg)
+    end
+    local real_new = rawget(_G, "__wieen_real_innew")
+    if type(real_new) ~= "function" then
+        real_new = Instance and Instance.new
+        if type(real_new) == "function" then rawset(_G, "__wieen_real_innew", real_new) end
+    end
+    local function make_signal(sig, rec)
+        return setmetatable({}, {
+            __index = function(_, k)
+                if k == "Connect" or k == "Once" or k == "ConnectParallel" then
+                    return function(_, fn)
+                        if type(fn) == "function" then rec[#rec + 1] = fn end
+                        return sig[k](sig, fn)
+                    end
+                end
+                if k == "Wait" then return function() return sig:Wait() end end
+                local v = sig[k]
+                if type(v) == "function" then return function(_, ...) return v(sig, ...) end end
+                return v
+            end,
+            __tostring = function() return "RBXScriptSignal" end,
+        })
+    end
+    local function wrap(real)
+        local rec = {}
+        local sigproxy
+        return setmetatable({}, {
+            __index = function(_, k)
+                if k == "Event" then
+                    if sigproxy == nil then sigproxy = make_signal(real.Event, rec); reg[sigproxy] = rec end
+                    return sigproxy
+                end
+                local v = real[k]
+                if type(v) == "function" then return function(_, ...) return v(real, ...) end end
+                return v
+            end,
+            __newindex = function(_, k, v) real[k] = v end,
+            __tostring = function() return tostring(real) end,
+        })
+    end
+    if type(real_new) == "function" and rawget(_G, "__wieen_conn_wrapped") == nil then
+        local proxy_instance = setmetatable({}, {__index = Instance})
+        proxy_instance.new = function(class, parent)
+            local inst = real_new(class, parent)
+            if class == "BindableEvent" then return (wrap(inst)) end
+            return inst
+        end
+        Instance = proxy_instance
+        rawset(_G, "Instance", proxy_instance)
+        rawset(_G, "__wieen_conn_wrapped", "BindableEvent")
+    end
+    getconnections = function(signal)
+        local rec = reg[signal]
+        if type(rec) ~= "table" then return {} end
+        local out = {}
+        for i = 1, #rec do
+            local fn = rec[i]
+            out[i] = {
+                Function = fn,
+                Thread = nil,
+                Connected = true,
+                ForeignState = false,
+                Fire = function(_) pcall(fn) end,
+                Disable = function() end,
+                Enable = function() end,
+                Disconnect = function() end,
+            }
+        end
+        return out
+    end
+    rawset(_G, "getconnections", getconnections)
+end
 getgc = getgc or function() return {} end
 getreg = getreg or function() return {} end
 getupvalues = getupvalues or function() return {} end
