@@ -5,6 +5,7 @@ members = [
     "crates/wieen-compiler-ffi",
     "crates/wieen-compiler",
     "crates/wieen-cli",
+    "crates/wieen-ui",
 ]
 
 [profile.release]

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Launch the Wieen interface (Rust / egui). Builds it on first use.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bin="$here/rust/target/release/wieen-ui"
+
+if [ ! -x "$bin" ]; then
+    echo "building wieen-ui (first run) ..."
+    ( cd "$here/rust" && CARGO_TARGET_DIR="$here/rust/target" cargo build --release -p wieen-ui )
+fi
+
+exec "$bin" "$@"

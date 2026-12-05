@@ -1,0 +1,11 @@
+[package]
+name = "wieen-ui"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "wieen-ui"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.29"
