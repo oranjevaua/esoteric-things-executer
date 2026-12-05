@@ -586,6 +586,7 @@ static unsigned char* g_installed_g;  /* where our callback is installed */
 static void* g_installed_original;    /* the callback that was there */
 static unsigned long g_preresume_hits;
 static __thread int g_in_preresume;   /* a script of ours is running */
+static void* g_last_game_L;           /* most recent game lua_State seen in preresume */
 static volatile int g_probing;        /* a VM is being asked who it is */
 static int g_probe_wanted;            /* the next hit has to be probed */
 static int g_probe_done;
@@ -2042,6 +2043,65 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
             if (T[ki].len > 0)
                 wieen_log("wieen: lgg top l_G_off=0x%x allgc_off=0x%x G=%p head=%p len=%d seen=%08x\n",
                           T[ki].qoff, T[ki].aoff, T[ki].G, T[ki].head, T[ki].len, T[ki].seen);
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "gT") == 0)
+    {
+        void* L = g_last_game_L;
+        int qoff, aoff, ki, kj;
+        struct { int qoff, aoff; void* G; void* head; int len; unsigned seen; } T[3];
+        wieen_log("wieen: gT gameL=%p ourthread=%p\n", L, thread);
+        for (ki = 0; ki < 3; ki++) { T[ki].len = 0; T[ki].qoff = T[ki].aoff = -1; T[ki].G = T[ki].head = 0; T[ki].seen = 0; }
+        if (L && page_touch(L))
+        for (qoff = 0; qoff <= 0x400; qoff += 8)
+        {
+            void* G;
+            if (!page_touch((char*)L + qoff)) break;
+            G = *(void**)((char*)L + qoff);
+            if (!G || !page_touch(G)) continue;
+            for (aoff = 0; aoff <= 0x1000; aoff += 8)
+            {
+                void* head; void* cur; int c = 0; unsigned seen = 0;
+                if (!page_touch((char*)G + aoff)) break;
+                head = *(void**)((char*)G + aoff);
+                if (!head || !page_touch(head)) continue;
+                cur = head;
+                while (cur && page_touch(cur) && c < 50000)
+                {
+                    int tt = *(unsigned char*)((char*)cur + 8);
+                    if (tt > 0x20) break;
+                    seen |= (1u << (tt & 31)); c++; cur = *(void**)cur;
+                }
+                if (c > T[2].len)
+                {
+                    T[2].qoff = qoff; T[2].aoff = aoff; T[2].G = G; T[2].head = head; T[2].len = c; T[2].seen = seen;
+                    for (kj = 2; kj > 0 && T[kj].len > T[kj-1].len; kj--)
+                    {
+                        int q0=T[kj-1].qoff,a0=T[kj-1].aoff,l0=T[kj-1].len; void*g0=T[kj-1].G; void*h0=T[kj-1].head; unsigned s0=T[kj-1].seen;
+                        T[kj-1]=T[kj];
+                        T[kj].qoff=q0; T[kj].aoff=a0; T[kj].G=g0; T[kj].head=h0; T[kj].len=l0; T[kj].seen=s0;
+                    }
+                }
+            }
+        }
+        for (ki = 0; ki < 3; ki++)
+            if (T[ki].len > 0)
+                wieen_log("wieen: gT top l_G_off=0x%x allgc_off=0x%x G=%p head=%p len=%d seen=%08x\n",
+                          T[ki].qoff, T[ki].aoff, T[ki].G, T[ki].head, T[ki].len, T[ki].seen);
+        if (T[0].len > 0 && T[0].head && page_touch(T[0].head))
+        {
+            void* cur = T[0].head; int k;
+            for (k = 0; k < 6 && cur && page_touch(cur); k++)
+            {
+                wieen_log("wieen:   node%p +0=%016llx +8=%016llx +10=%016llx +18=%016llx\n",
+                          cur,
+                          *(unsigned long long*)((char*)cur),
+                          *(unsigned long long*)((char*)cur + 8),
+                          *(unsigned long long*)((char*)cur + 0x10),
+                          *(unsigned long long*)((char*)cur + 0x18));
+                cur = *(void**)cur;
+            }
+        }
         DBG_PUSHNUM(1);
     }
     else if (strcmp(op, "gcz") == 0)
@@ -3631,6 +3691,8 @@ static void wieen_preresume(void* L)
     }
     g_in_preresume = 1;
     __atomic_add_fetch(&g_preresume_hits, 1, __ATOMIC_RELAXED);
+    if (L)
+        g_last_game_L = L;
     if (g_installed_original)
         ((void (*)(void*))g_installed_original)(L);
     if (g_probing)

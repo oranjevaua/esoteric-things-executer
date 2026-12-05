@@ -1523,6 +1523,7 @@ do
     d._gcr = function(o) return raw("gcz", o or {}, nil, nil, nil) end
     d._gc = function(o) return raw("gcn", o or {}, nil, nil, nil) end
     d._lgg = function(o) return raw("lgg", o or {}, nil, nil, nil) end
+    d._gT = function(o) return raw("gT", o or {}, nil, nil, nil) end
     d._sigdump = function(o, f) return raw("sigdump", o, f, nil, nil) end
     d._sro = function(t, ro) return raw("sro", t, ro, nil, nil) end
     d._iro = function(t) return raw("iro", t, nil, nil, nil) end
