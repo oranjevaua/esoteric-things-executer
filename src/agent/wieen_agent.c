@@ -329,6 +329,16 @@ static int page_is_mapped(const void* p)
     return 1;
 }
 
+/* mincore-only readability check: ignores the PROT_NONE map snapshot heuristic,
+ * used by read-only recon dumps that probe regions the perms parser may
+ * misclassify. Returns 1 if the page is resident. */
+static int page_touch(const void* p)
+{
+    unsigned long page = (unsigned long)p & ~0xFFFUL;
+    unsigned char vec[1];
+    return mincore((void*)page, 0x1000, vec) == 0;
+}
+
 /*
  * A field is lent as a capability set only when it looks like one.  The
  * context and the thread keep other things at the same offsets, and a
@@ -1814,12 +1824,12 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
         void* sg = *(void**)obj;
         long long fn = (long long)(*(void**)aslot);
         wieen_log("wieen: sigdump sig=%p fn=%p\n", sg, (void*)fn);
-        if (sg && page_is_mapped(sg))
+        if (sg && page_touch(sg))
         {
             int off;
             for (off = 0; off <= 0x300; off += 8)
             {
-                if (!page_is_mapped((char*)sg + off)) break;
+                if (!page_touch((char*)sg + off)) break;
                 unsigned long long q = *(unsigned long long*)((char*)sg + off);
                 wieen_log("wieen:   s+0x%x = %016llx%s\n", off, q,
                           ((long long)q == fn) ? "  <== FN" : "");
@@ -1828,10 +1838,10 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
             {
                 void* P = *(void**)((char*)sg + off);
                 int k, hit = 0;
-                if (!P || !page_is_mapped(P)) continue;
+                if (!P || !page_touch(P)) continue;
                 for (k = 0; k < 0x80; k++)
                 {
-                    if (!page_is_mapped((char*)P + k * 8)) break;
+                    if (!page_touch((char*)P + k * 8)) break;
                     if ((long long)(*(unsigned long long*)((char*)P + k * 8)) == fn) { hit = k + 1; break; }
                 }
                 if (hit) wieen_log("wieen:   ->s+0x%x [%p] has FN at +0x%x\n", off, P, (hit - 1) * 8);
