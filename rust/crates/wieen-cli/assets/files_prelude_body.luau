@@ -1155,7 +1155,21 @@ do
     end
     rawset(_G, "getconnections", getconnections)
 end
-getgc = getgc or function() return {} end
+getgc = function()
+    local dg = rawget(_G, "debug")
+    if not (type(dg) == "table" and type(dg._gc) == "function") then return {} end
+    pcall(dg._gcr, {})
+    local out = {}
+    local batches = 0
+    while batches < 120000 do
+        local batch = { dg._gc({}) }
+        if batch[1] == nil then break end
+        for i = 1, #batch do out[#out + 1] = batch[i] end
+        batches = batches + 1
+    end
+    return out
+end
+rawset(_G, "getgc", getgc)
 getreg = getreg or function() return {} end
 getupvalues = getupvalues or function() return {} end
 getconstants = getconstants or function() return {} end
@@ -1504,6 +1518,11 @@ do
     d._pdump = function(f) return raw("pdump", f, nil, nil, nil) end
     d._tdump = function(o) return raw("tdump", o, nil, nil, nil) end
     d._tm = function(o) return raw("tm", o, nil, nil, nil) end
+    d._gs = function(o) return raw("lg", o or {}, nil, nil, nil) end
+    d._lgc = function(o) return raw("lgc", o or {}, nil, nil, nil) end
+    d._gcr = function(o) return raw("gcz", o or {}, nil, nil, nil) end
+    d._gc = function(o) return raw("gcn", o or {}, nil, nil, nil) end
+    d._lgg = function(o) return raw("lgg", o or {}, nil, nil, nil) end
     d._sigdump = function(o, f) return raw("sigdump", o, f, nil, nil) end
     d._sro = function(t, ro) return raw("sro", t, ro, nil, nil) end
     d._iro = function(t) return raw("iro", t, nil, nil, nil) end

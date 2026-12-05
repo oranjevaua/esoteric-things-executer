@@ -974,6 +974,8 @@ static int g_ci_off = 0x20; /* offset of lua_State::ci (client); calibrated keep
 static int g_stack_off __attribute__((unused)); /* reserved: lua_State::stack offset */
 static int g_tag_num = 3;  /* the TValue tag of a number (client fork) */
 static int g_tag_str = 5;  /* the TValue tag of a string */
+static void* g_gc_cursor;  /* getgc(): current allgc node, NULL = idle */
+static int g_gc_init;      /* getgc(): cursor initialised */
 
 static int dbg_slot_num(const char* tv)
 {
@@ -1906,6 +1908,177 @@ static void dbg_run(void* thread, const char* marker, int* nargs_out)
             }
         }
         DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "lg") == 0)
+    {
+        /* RE recon: locate lua_State->l_G (global_State) and global_State->
+         * mainthread.  Scan the current lua_State's pointer fields for a
+         * G whose first qword points at a lua_State that links back to G. */
+        void* th = thread;
+        int off, o2, back;
+        wieen_log("wieen: lg thread=%p\n", th);
+        for (off = 0; off <= 0x100; off += 8)
+        {
+            void* G;
+            void* mt;
+            if (!page_touch((char*)th + off)) break;
+            G = *(void**)((char*)th + off);
+            if (!G || !page_touch(G)) continue;
+            mt = *(void**)G;
+            if (!mt || !page_touch(mt)) continue;
+            back = 0;
+            for (o2 = 0; o2 <= 0x60; o2 += 8)
+                if (page_touch((char*)mt + o2) && *(void**)((char*)mt + o2) == G) { back = 1; break; }
+            wieen_log("wieen: lg off=0x%x G=%p mainthread=%p back=%d\n",
+                      off, G, mt, back);
+        }
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "lgc") == 0)
+    {
+        /* RE recon: locate global_State::allgc.  Scan the global_State fields
+         * for a pointer to a long singly-linked list of GC objects.  Report
+         * the longest chains and the head header bytes so the layout of the
+         * client's GC object can be read from the result. */
+        void* G = *(void**)((char*)thread + 0x48);
+        int off, bi, bj;
+        struct { int off; void* head; int len; int goodtt; } top[8];
+        wieen_log("wieen: lgc G=%p\n", G);
+        if (G && page_touch(G))
+        {
+            int d;
+            for (d = 0; d <= 0x80; d += 8)
+                wieen_log("wieen:   G+0x%x = %016llx\n", d, *(unsigned long long*)((char*)G + d));
+        }
+        for (bi = 0; bi < 8; bi++) { top[bi].off = -1; top[bi].head = 0; top[bi].len = 0; top[bi].goodtt = 0; }
+        if (G && page_touch(G))
+        {
+            for (off = 0; off <= 0x1000; off += 8)
+            {
+                void* q = *(void**)((char*)G + off);
+                void* cur;
+                int cnt = 0, good = 0;
+                if (!q || !page_touch(q)) continue;
+                cur = q;
+                while (cur && page_touch(cur) && cnt < 300000)
+                {
+                    int tt = *(unsigned char*)((char*)cur + 8);
+                    if (tt >= 0 && tt <= 9) good++;
+                    cnt++;
+                    cur = *(void**)cur;
+                }
+                /* keep the 8 longest chains */
+                if (cnt > top[7].len)
+                {
+                    top[7].off = off; top[7].head = q; top[7].len = cnt; top[7].goodtt = good;
+                    /* bubble up */
+                    for (bj = 7; bj > 0 && top[bj].len > top[bj-1].len; bj--)
+                    {
+                        void* th; int to, tl, tg;
+                        to = top[bj-1].off; th = top[bj-1].head; tl = top[bj-1].len; tg = top[bj-1].goodtt;
+                        top[bj-1].off = top[bj].off; top[bj-1].head = top[bj].head; top[bj-1].len = top[bj].len; top[bj-1].goodtt = top[bj].goodtt;
+                        top[bj].off = to; top[bj].head = th; top[bj].len = tl; top[bj].goodtt = tg;
+                    }
+                }
+            }
+        }
+        for (bi = 0; bi < 8; bi++)
+        {
+            if (top[bi].off < 0 || top[bi].len < 50) continue;
+            wieen_log("wieen: lgc off=0x%x head=%p len=%d goodtt=%d hdr=%02x %02x %02x %02x\n",
+                      top[bi].off, top[bi].head, top[bi].len, top[bi].goodtt,
+                      top[bi].head ? ((unsigned char*)top[bi].head)[8] : 0,
+                      top[bi].head ? ((unsigned char*)top[bi].head)[9] : 0,
+                      top[bi].head ? ((unsigned char*)top[bi].head)[10] : 0,
+                      top[bi].head ? ((unsigned char*)top[bi].head)[11] : 0);
+        }
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "lgg") == 0)
+    {
+        /* Robustly locate lua_State->l_G and global_State->allgc: for every
+         * pointer field of the current thread treat it as a candidate
+         * global_State and look inside it for a long, fully-typed GC chain. */
+        int qoff, aoff, ki, kj;
+        struct { int qoff, aoff; void* G; void* head; int len; unsigned seen; } T[5];
+        wieen_log("wieen: lgg thread=%p\n", thread);
+        for (ki = 0; ki < 5; ki++) { T[ki].len = 0; T[ki].qoff = T[ki].aoff = -1; T[ki].G = T[ki].head = 0; T[ki].seen = 0; }
+        for (qoff = 0; qoff <= 0x400 && qoff >= 0; qoff += 8)
+        {
+            void* G;
+            if (!page_touch((char*)thread + qoff)) break;
+            G = *(void**)((char*)thread + qoff);
+            if (!G || !page_touch(G)) continue;
+            for (aoff = 0; aoff <= 0x1000; aoff += 8)
+            {
+                void* head;
+                void* cur;
+                int c = 0;
+                unsigned seen = 0;
+                if (!page_touch((char*)G + aoff)) break;
+                head = *(void**)((char*)G + aoff);
+                if (!head || !page_touch(head)) continue;
+                cur = head;
+                while (cur && page_touch(cur) && c < 50000)
+                {
+                    int tt = *(unsigned char*)((char*)cur + 8);
+                    if (tt > 0x20) break;
+                    seen |= (1u << (tt & 31));
+                    c++; cur = *(void**)cur;
+                }
+                if (c > T[4].len)
+                {
+                    T[4].qoff = qoff; T[4].aoff = aoff; T[4].G = G; T[4].head = head; T[4].len = c; T[4].seen = seen;
+                    for (kj = 4; kj > 0 && T[kj].len > T[kj-1].len; kj--)
+                    {
+                        int q0 = T[kj-1].qoff, a0 = T[kj-1].aoff, l0 = T[kj-1].len; void* g0 = T[kj-1].G; void* h0 = T[kj-1].head; unsigned s0 = T[kj-1].seen;
+                        T[kj-1].qoff = T[kj].qoff; T[kj-1].aoff = T[kj].aoff; T[kj-1].G = T[kj].G; T[kj-1].head = T[kj].head; T[kj-1].len = T[kj].len; T[kj-1].seen = T[kj].seen;
+                        T[kj].qoff = q0; T[kj].aoff = a0; T[kj].G = g0; T[kj].head = h0; T[kj].len = l0; T[kj].seen = s0;
+                    }
+                }
+            }
+        }
+        for (ki = 0; ki < 5; ki++)
+            if (T[ki].len > 0)
+                wieen_log("wieen: lgg top l_G_off=0x%x allgc_off=0x%x G=%p head=%p len=%d seen=%08x\n",
+                          T[ki].qoff, T[ki].aoff, T[ki].G, T[ki].head, T[ki].len, T[ki].seen);
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "gcz") == 0)
+    {
+        /* reset the getgc() cursor to the head of allgc */
+        g_gc_cursor = 0;
+        g_gc_init = 0;
+        DBG_PUSHNUM(1);
+    }
+    else if (strcmp(op, "gcn") == 0)
+    {
+        /* getgc() batch: return up to 8 live GC objects per call.  The script
+         * accumulates them; a nil result (empty batch) marks the end. */
+        void* G = *(void**)((char*)thread + 0x48);
+        int cnt = 0;
+        if (!g_gc_init && G && page_touch(G))
+        {
+            g_gc_cursor = *(void**)((char*)G + 0x4a0);
+            g_gc_init = 1;
+            wieen_log("wieen: gcn init G=%p head=%p\n", G, g_gc_cursor);
+        }
+        while (g_gc_cursor && page_touch(g_gc_cursor) && cnt < 8)
+        {
+            void* cur = g_gc_cursor;
+            int tt = *(unsigned char*)((char*)cur + 8);
+            g_gc_cursor = *(void**)cur;
+            if (tt >= 5 && tt <= 9) /* real GC types: string/table/function/userdata/thread */
+            {
+                *(void**)(base + n * DBG_TV) = cur;
+                *(int*)(base + n * DBG_TV + 12) = tt;
+                n++;
+                cnt++;
+            }
+        }
+        if (cnt == 0)
+            DBG_PUSHNIL(); /* end of list */
+        wieen_log("wieen: gcn cnt=%d n=%d cur=%p\n", cnt, n, g_gc_cursor);
     }
     else
     {
